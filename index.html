@@ -83,6 +83,10 @@ body.shield #app{filter:blur(18px)}
 .tab[data-t="care"] small,.tab[data-t="card"] small{margin-left:2px}
 .srch{width:100%;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:11px 12px;font-size:16px;outline:none;margin-bottom:10px}
 .srch:focus{border-color:var(--pri)}
+.srow{display:flex;gap:8px;margin-bottom:10px}.srow .srch{margin-bottom:0;flex:1;min-width:0}
+.tgb{flex:none;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:0 14px;font-size:14px;font-weight:700;color:var(--sub);white-space:nowrap}.tgb::after{content:' ▾';font-size:11px}
+.tgb.on{border-color:var(--pri);background:var(--pri-bg);color:var(--pri)}.tgb.on::after{content:' ▴'}
+body.notags #list .tags{display:none}
 .alert{display:flex;align-items:center;gap:8px;width:100%;border:none;background:var(--red-bg);color:var(--red);border-radius:12px;padding:11px 12px;font-weight:700;font-size:14px;margin-bottom:10px;text-align:left}
 .alert span{flex:1}
 .note{font-size:12.5px;color:var(--sub);text-align:center;padding:4px 0 10px}
@@ -407,7 +411,7 @@ input[type=date].inp::-webkit-calendar-picker-indicator{margin-left:auto}
       <button class="tab" data-t="care">요금제변경<small id="tCare"></small></button>
       <button class="tab" data-t="card">제휴카드<small id="tCardT"></small></button>
     </nav>
-    <input class="srch" id="q" type="search" placeholder="고객명 · 서비스번호 · 요금제 · 메모 검색" autocomplete="off">
+    <div class="srow"><input class="srch" id="q" type="search" placeholder="이름 · 번호 · 요금제 · 메모 검색" autocomplete="off"><button type="button" class="tgb" id="bTags" aria-pressed="false">태그</button></div>
     <button class="alert" id="careAlert" hidden><span id="careAlertT"></span>›</button>
     <p class="note warn" id="warn" hidden></p>
     <main id="list"></main>
@@ -567,6 +571,12 @@ input[type=date].inp::-webkit-calendar-picker-indicator{margin-left:auto}
       <div class="acts" style="margin-top:6px"><button class="btn n" id="bMove">옮기기용으로 복사</button></div>
     </div>
 
+
+    <div class="sec" id="secDash2">
+      <h4>구독·보험 '-' 정리 (임시)</h4>
+      <p class="tipb">구독이나 보험이 '-'로 적힌 고객을 모두 '선택 안 함'으로 바꿔요. 구독 <b id="d2S">0</b>건 · 보험 <b id="d2I">0</b>건</p>
+      <div class="acts" style="margin-top:6px"><button class="btn n" id="bDash2">'-'를 선택 안 함으로 바꾸기</button></div>
+    </div>
 
     <div class="sec imp" id="secImp">
       <h4>고객정보 가져오기(Numbers)</h4>
@@ -980,6 +990,9 @@ function render(){
   el.innerHTML=(q&&!S.all?'<p class="note">검색은 전체 기간에서 찾아요</p>':'')+'<div class="list">'+list.map(r=>card(r)).join('')+'</div>';
 }
 $('q').addEventListener('input',render);
+/* 목록 태그 접기/펴기 (기본은 접힘, 이 기기에 기억) */
+function drawTags(){const on=!!lsGet('cm-tags',false);document.body.classList.toggle('notags',!on);$('bTags').classList.toggle('on',on);$('bTags').setAttribute('aria-pressed',on)}
+$('bTags').onclick=()=>{lsSet('cm-tags',!lsGet('cm-tags',false));drawTags()};drawTags();
 {let tt;const tip=$('sArpuT');$('arpuCard').onclick=()=>{clearTimeout(tt);if(!tip.hidden||!tip.textContent){tip.hidden=true;return}tip.hidden=false;tt=setTimeout(()=>tip.hidden=true,2500)}}
 document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{S.tab=t.dataset.t;render()});
 $('careAlert').onclick=()=>{S.tab=S.alertTab||'care';render()};
@@ -1438,6 +1451,7 @@ $('bCalAll').onclick=async()=>{
 $('bSet').onclick=()=>{document.querySelectorAll('#sSheet .sec').forEach(sec=>{sec.querySelector('.secb').hidden=true;sec.querySelector('h4').classList.remove('op')});
   $('calInfo').textContent=calOn()?'고객케어예정일이 있는 고객을 저장하면 구글 캘린더 \'고객케어\'에 당일 오전 10시 알림 일정이 만들어져요. 아이폰 설정 > 캘린더 > 계정에 같은 구글 계정을 추가하면 아이폰 캘린더로 알림이 와요.':'구글 시트에 연결하면 켜져요. 그때부터 케어예정일 당일 오전 10시에 아이폰 캘린더로 알림이 와요.';
   $('calBox').hidden=!calOn();$('pErr').textContent='';
+  dash2Count();
   $('secMove').hidden=!DEV;$('lockBox').hidden=DEV;$('mvN').textContent=S.rows.length;
   $('connInfo').textContent=DEV?'수정 단계라 비밀번호 잠금 없이 열려요. 기록은 이 기기 브라우저에만 저장돼요. 기록 '+S.rows.length+'건':conn&&conn.mode==='local'?'지금은 테스트 모드예요. 기록이 이 기기 브라우저에만 암호화되어 저장돼요.':'구글 시트에는 암호화된 값만 저장돼요. 기록 '+S.rows.length+'건';
   openSheet('sSheet')};
@@ -1463,6 +1477,14 @@ function csvText(){
   const lines=[head.map(cell).join(',')].concat(S.rows.slice().sort((a,b)=>(a.openDate||'').localeCompare(b.openDate||'')).map(r=>FIELDS.map(([k,t,f])=>cell(has(r[k])?(f?f(r[k],r):r[k]):'')).join(',')));
   return lines.join('\r\n');
 }
+/* 임시: 구독·보험 '-' 정리 */
+const dashV=v=>/^[\s\-－—–_]+$/.test(String(v||''));
+function dash2Count(){$('d2S').textContent=S.rows.filter(r=>dashV(r.sub)).length;$('d2I').textContent=S.rows.filter(r=>dashV(r.ins)).length}
+$('bDash2').onclick=async()=>{
+  const list=S.rows.filter(r=>dashV(r.sub)||dashV(r.ins));if(!list.length){toast("'-'로 적힌 구독·보험이 없어요");return}if(S.busy)return;S.busy=true;const b=$('bDash2');busyBtn(b,true,'바꾸는 중…');
+  try{await putMany(list.map(r=>{const u={};if(dashV(r.sub)){u.sub='선택 안 함';u.subSel=null}if(dashV(r.ins)){u.ins=INS_NONE;u.insPrice=0}return{id:r.id,v:Object.assign(strip(r),u)}}));render();dash2Count();toast(list.length+'명의 구독·보험을 선택 안 함으로 바꿨어요')}
+  catch(e){render();toast(errText(e))}finally{S.busy=false;busyBtn(b,false)}
+};
 $('bMove').onclick=async()=>{if(!S.rows.length){toast('옮길 기록이 없어요');return}const t=JSON.stringify({cmMove:1,rows:S.rows.map(strip)});try{await navigator.clipboard.writeText(t);toast(S.rows.length+'건을 복사했어요. 깃허브 쪽에 붙여넣으세요')}catch(e){toast('복사가 막혀 있어요')}};
 $('bCsvCopy').onclick=async()=>{if(!S.rows.length){toast('내보낼 기록이 없어요');return}try{await navigator.clipboard.writeText(csvText());toast('복사했어요. 엑셀이나 메모에 붙여넣으세요')}catch(e){toast('복사가 막혀 있어요')}};
 $('bCsv').onclick=()=>{
