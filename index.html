@@ -407,7 +407,7 @@ input[type=date].inp::-webkit-calendar-picker-indicator{margin-left:auto}
         <button class="mb" id="mNext" aria-label="다음 달">›</button>
       </div>
       <button class="hb ib" id="bRep" aria-label="판매보고서"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg></button>
-      <button class="hb ib" id="bSet" aria-label="설정">⚙</button>
+      <button class="hb ib" id="bSet" aria-label="설정"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button>
       <button class="hb" id="bLock" aria-label="지금 잠그기" hidden>🔒 잠그기</button>
     </div>
     <section class="sum">
@@ -590,12 +590,6 @@ input[type=date].inp::-webkit-calendar-picker-indicator{margin-left:auto}
       <div class="acts" style="margin-top:6px"><button class="btn n" id="bMove">옮기기용으로 복사</button></div>
     </div>
 
-
-    <div class="sec" id="secDash2">
-      <h4>구독·보험 '-' 정리 (임시)</h4>
-      <p class="tipb">구독이나 보험이 '-'로 적힌 고객을 모두 '선택 안 함'으로 바꿔요. 구독 <b id="d2S">0</b>건 · 보험 <b id="d2I">0</b>건</p>
-      <div class="acts" style="margin-top:6px"><button class="btn n" id="bDash2">'-'를 선택 안 함으로 바꾸기</button></div>
-    </div>
 
     <div class="sec imp" id="secImp">
       <h4>고객정보 가져오기(Numbers)</h4>
@@ -1495,7 +1489,6 @@ $('bCalAll').onclick=async()=>{
 $('bSet').onclick=()=>{document.querySelectorAll('#sSheet .sec').forEach(sec=>{sec.querySelector('.secb').hidden=true;sec.querySelector('h4').classList.remove('op')});
   $('calInfo').textContent=calOn()?'고객케어예정일이 있는 고객을 저장하면 구글 캘린더 \'고객케어\'에 당일 오전 10시 알림 일정이 만들어져요. 아이폰 설정 > 캘린더 > 계정에 같은 구글 계정을 추가하면 아이폰 캘린더로 알림이 와요.':'구글 시트에 연결하면 켜져요. 그때부터 케어예정일 당일 오전 10시에 아이폰 캘린더로 알림이 와요.';
   $('calBox').hidden=!calOn();$('pErr').textContent='';
-  dash2Count();
   $('secMove').hidden=!DEV;$('secCL').hidden=DEV||!calOn();$('clState').textContent=CONN_LOCK?'지금 코드에 잠근 주소가 들어 있어요.':'아직 코드에 잠근 주소가 없어요.';$('clOut').hidden=true;$('clErr').textContent='';$('clPw').value='';$('lockBox').hidden=DEV;$('mvN').textContent=S.rows.length;
   $('connInfo').textContent=DEV?'수정 단계라 비밀번호 잠금 없이 열려요. 기록은 이 기기 브라우저에만 저장돼요. 기록 '+S.rows.length+'건':conn&&conn.mode==='local'?'지금은 테스트 모드예요. 기록이 이 기기 브라우저에만 암호화되어 저장돼요.':'구글 시트에는 암호화된 값만 저장돼요. 기록 '+S.rows.length+'건';
   openSheet('sSheet')};
@@ -1521,14 +1514,6 @@ function csvText(){
   const lines=[head.map(cell).join(',')].concat(S.rows.slice().sort((a,b)=>(a.openDate||'').localeCompare(b.openDate||'')).map(r=>FIELDS.map(([k,t,f])=>cell(has(r[k])?(f?f(r[k],r):r[k]):'')).join(',')));
   return lines.join('\r\n');
 }
-/* 임시: 구독·보험 '-' 정리 */
-const dashV=v=>/^[\s\-－—–_]+$/.test(String(v||''));
-function dash2Count(){$('d2S').textContent=S.rows.filter(r=>dashV(r.sub)).length;$('d2I').textContent=S.rows.filter(r=>dashV(r.ins)).length}
-$('bDash2').onclick=async()=>{
-  const list=S.rows.filter(r=>dashV(r.sub)||dashV(r.ins));if(!list.length){toast("'-'로 적힌 구독·보험이 없어요");return}if(S.busy)return;S.busy=true;const b=$('bDash2');busyBtn(b,true,'바꾸는 중…');
-  try{await putMany(list.map(r=>{const u={};if(dashV(r.sub)){u.sub='선택 안 함';u.subSel=null}if(dashV(r.ins)){u.ins=INS_NONE;u.insPrice=0}return{id:r.id,v:Object.assign(strip(r),u)}}));render();dash2Count();toast(list.length+'명의 구독·보험을 선택 안 함으로 바꿨어요')}
-  catch(e){render();toast(errText(e))}finally{S.busy=false;busyBtn(b,false)}
-};
 /* ===== 판매보고서 (월별 제출 양식) ===== */
 let repMonth='',repCanvas=null;
 const RC=[['No.',62],['개통일',96],['고객명',86],['요금제',132],['ARPU',100],['RB',100],['우주',110],['보험',108],['제휴카드',116],['유선동판',96]];
