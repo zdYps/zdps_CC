@@ -559,6 +559,12 @@ input[type=date].inp::-webkit-calendar-picker-indicator{margin-left:auto}
       <div class="acts" style="margin-top:6px"><button class="btn n" id="bMove">옮기기용으로 복사</button></div>
     </div>
 
+    <div class="sec" id="secDash">
+      <h4>제휴카드 '-' 정리 (임시)</h4>
+      <p>제휴카드가 '-'로 적힌 고객 <b id="dashN">0</b>건을 모두 '선택안함'으로 바꿔요.</p>
+      <div class="acts" style="margin-top:6px"><button class="btn n" id="bDash">'-'를 선택안함으로 바꾸기</button></div>
+    </div>
+
     <div class="sec imp" id="secImp">
       <h4>고객 가져오기 (넘버스 장부)</h4>
       <p>넘버스에서 한 달 표를 전체 선택해 <b>복사</b>한 뒤 아래에 붙여넣으세요. 제목줄(개통일·고객명…)까지 같이 복사하면 칸을 자동으로 맞춰요. CSV 파일을 골라도 돼요.</p>
@@ -1075,7 +1081,7 @@ $('cregBtn').onclick=()=>{cardReg=!cardReg;drawCreg()};
 $('f_openDate').addEventListener('change',()=>drawCreg());
 function drawCard(){setTimeout(drawCreg,0);const b=$('bCard'),c=fx.card,k=fx.cardSel;b.classList.toggle('set',!!c&&!cardNone(c));b.innerHTML='<span class="pm">'+(c?'<b>'+esc(c)+'</b>'+(k&&k.total?'<small>총 '+manwon(k.total)+' 할인</small>':''):'선택 +')+'</span>'}
 $('bCard').onclick=()=>{const pm=$('f_pay').value.match(/(\d+)개월/);if(pm&&(pm[1]==='24'||pm[1]==='36'))CK.months=+pm[1];
-  const cur=SKC.find(c=>c.n===fx.card);if(cur){CK.type=cur.t;CK.co=cur.co;if(fx.cardSel){CK.promo=fx.cardSel.promo}}openPicker('card')};
+  const cur=SKC.find(c=>c.n===fx.card);CK.co='';if(cur){CK.type=cur.t;CK.co=cur.co;if(fx.cardSel){CK.promo=fx.cardSel.promo}}openPicker('card')};
 function drawIns(){
   const b=$('bIns'),i=fx.ins;b.classList.toggle('set',!!i&&!insNone(i.n));
   b.innerHTML=!i?'<span class="pm">선택 +</span>':'<span class="pm"><b>'+esc(insNone(i.n)?INS_NONE:i.n)+'</b></span>';
@@ -1119,7 +1125,7 @@ function drawPicker(){
     body.innerHTML='<div class="cgrid">'+['선택약정','공시지원금'].map(c=>'<button type="button" class="cc'+($('f_contract').value===c?' on':'')+'" data-ctv="'+c+'">'+c+'</button>').join('')+'</div>';return;
   }
   if(PK==='card'){
-    const cos=[...new Set(SKC.filter(c=>c.t===CK.type).map(c=>c.co))];if(!cos.includes(CK.co))CK.co=cos[0];
+    const cos=[...new Set(SKC.filter(c=>c.t===CK.type).map(c=>c.co))];if(!cos.includes(CK.co))CK.co='';
     const rows=SKC.filter(c=>c.t===CK.type&&c.co===CK.co).map(ckCalc).sort((a,b)=>a.ok!==b.ok?(a.ok?-1:1):CK.sort==='th'?a.c.th-b.c.th||b.total-a.total:b.total-a.total||a.c.th-b.c.th);
     const max=Math.max(1,...rows.map(r=>r.total));
     let h='<button type="button" class="ckx" data-ckx="1" aria-label="닫기">✕</button><div class="ckp">'+
@@ -1127,7 +1133,7 @@ function drawPicker(){
       '<div class="ckseg">'+[['inst','휴대폰 할부금 할인'],['tel','통신요금 할인']].map(([v,t])=>'<button type="button" data-ckt="'+v+'" class="'+(CK.type===v?'on':'')+'">'+t+'</button>').join('')+'</div></div>'+
       '<div class="ckf"><span class="lb">제휴카드사</span><div class="ckchips">'+cos.map(co=>'<button type="button" data-ckco="'+co+'" class="'+(co===CK.co?'on':'')+'">'+co+'</button>').join('')+'</div></div>'+
       (CK.type==='inst'?'<div class="ckf"><span class="lb">할부 개월</span><div class="ckseg">'+[24,36].map(m=>'<button type="button" data-ckm="'+m+'" class="'+(CK.months===m?'on':'')+'">'+m+'개월</button>').join('')+'</div></div>':'')+
-      '</div><div class="cks"><h4>'+esc(CK.co)+' 카드</h4></div><ul class="ckl">';
+      '</div>'+(CK.co?'<div class="cks"><h4>'+esc(CK.co)+' 카드</h4></div>':'<p class="note" style="padding:18px 0 8px">제휴카드사를 골라 주세요</p>')+'<ul class="ckl">';
     h+=rows.map(r=>{const c=r.c,w=r.ok?Math.max(4,r.total/max*100):0,on=fx.card===c.n;
       return '<li><button type="button" class="ckc'+(r.ok?'':' off')+(on?' on':'')+'" data-ckn="'+esc(c.n)+'"'+(r.ok?'':' disabled')+'><span class="bar" style="width:'+w+'%"></span>'+
         '<span class="top"><span class="hd">'+ckPlate(c)+'<span class="nm">'+esc(c.n)+(c.ip?'<em class="tg ip">iPhone 전용</em>':'')+(c.tag?'<em class="tg">'+esc(c.tag)+'</em>':'')+'</span></span>'+
@@ -1400,6 +1406,7 @@ $('bCalAll').onclick=async()=>{
 $('bSet').onclick=()=>{drawAl();
   $('calInfo').textContent=calOn()?'고객케어예정일이 있는 고객을 저장하면 구글 캘린더 \'고객케어\'에 당일 오전 10시 알림 일정이 만들어져요. 아이폰 설정 > 캘린더 > 계정에 같은 구글 계정을 추가하면 아이폰 캘린더로 알림이 와요.':'구글 시트에 연결하면 켜져요. 그때부터 케어예정일 당일 오전 10시에 아이폰 캘린더로 알림이 와요.';
   $('calBox').hidden=!calOn();$('pErr').textContent='';
+  $('dashN').textContent=S.rows.filter(isDash).length;
   $('secMove').hidden=!DEV;$('lockBox').hidden=DEV;$('mvN').textContent=S.rows.length;
   $('connInfo').textContent=DEV?'수정 단계라 비밀번호 잠금 없이 열려요. 기록은 이 기기 브라우저에만 저장돼요. 기록 '+S.rows.length+'건':conn&&conn.mode==='local'?'지금은 테스트 모드예요. 기록이 이 기기 브라우저에만 암호화되어 저장돼요.':'구글 시트에는 암호화된 값만 저장돼요. 기록 '+S.rows.length+'건';
   openSheet('sSheet')};
@@ -1425,6 +1432,12 @@ function csvText(){
   const lines=[head.map(cell).join(',')].concat(S.rows.slice().sort((a,b)=>(a.openDate||'').localeCompare(b.openDate||'')).map(r=>FIELDS.map(([k,t,f])=>cell(has(r[k])?(f?f(r[k],r):r[k]):'')).join(',')));
   return lines.join('\r\n');
 }
+const isDash=r=>/^[\s\-－—–_]+$/.test(String(r.card||''));
+$('bDash').onclick=async()=>{
+  const list=S.rows.filter(isDash);if(!list.length){toast("'-'로 적힌 제휴카드가 없어요");return}if(S.busy)return;S.busy=true;const b=$('bDash');busyBtn(b,true,'바꾸는 중…');
+  try{await putMany(list.map(r=>({id:r.id,v:Object.assign(strip(r),{card:CARD_NONE,cardReg:false,cardSel:null})})));render();$('dashN').textContent=0;toast(list.length+'건을 선택안함으로 바꿨어요')}
+  catch(e){render();toast(errText(e))}finally{S.busy=false;busyBtn(b,false)}
+};
 $('bMove').onclick=async()=>{if(!S.rows.length){toast('옮길 기록이 없어요');return}const t=JSON.stringify({cmMove:1,rows:S.rows.map(strip)});try{await navigator.clipboard.writeText(t);toast(S.rows.length+'건을 복사했어요. 깃허브 쪽에 붙여넣으세요')}catch(e){toast('복사가 막혀 있어요')}};
 $('bCsvCopy').onclick=async()=>{if(!S.rows.length){toast('내보낼 기록이 없어요');return}try{await navigator.clipboard.writeText(csvText());toast('복사했어요. 엑셀이나 메모에 붙여넣으세요')}catch(e){toast('복사가 막혀 있어요')}};
 $('bCsv').onclick=()=>{
