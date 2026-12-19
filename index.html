@@ -927,7 +927,13 @@ function card(r,it){
     (tags.length?'<div class="tags">'+tags.map(([t,c])=>'<span class="tg '+c+'">'+esc(t)+'</span>').join('')+'</div>':'')+'</button>';
 }
 function match(r,q){return !q||[r.name,r.svc,String(r.svc||'').replace(/\D/g,''),r.phone2,String(r.phone2||'').replace(/\D/g,''),r.phone2Name,r.birth,r.plan,r.contract,r.memo,r.prevDev,r.ins,r.card,r.sub,r.device,r.downPlan,r.cxlSvc].join(' ').toLowerCase().includes(q)}
-function careList(){return S.rows.flatMap(careItems).filter(x=>!x.done).sort((a,b)=>a.date.localeCompare(b.date))}
+function careList(){
+  const m=new Map();
+  S.rows.flatMap(careItems).filter(x=>!x.done).forEach(x=>{const k=x.r.id+'|'+x.date,o=m.get(k);
+    if(!o)m.set(k,Object.assign({},x));
+    else{o.label=o.label+' · '+x.label;o.info=[o.k==='down'&&o.info?'→ '+o.info:o.info,x.k==='down'&&x.info?'→ '+x.info:x.info].filter(Boolean).join(' / ');o.k='both'}});
+  return [...m.values()].sort((a,b)=>a.date.localeCompare(b.date));
+}
 function render(){
   const q=$('q').value.trim().toLowerCase();
   const [y,m]=S.month.split('-').map(Number);
