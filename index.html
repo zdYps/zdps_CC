@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex, notranslate">
 <meta name="googlebot" content="noindex, nofollow, noarchive, nosnippet">
 <meta name="bingbot" content="noindex, nofollow">
@@ -25,6 +25,7 @@
 html,body{overscroll-behavior:none}
 body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;font-size:15px;overflow-x:clip;padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 button,input,select,textarea{font:inherit;color:inherit}
+html,body{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 button{cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
 :focus-visible{outline:2px solid var(--pri);outline-offset:2px}
 .wrap{max-width:720px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 6px) 14px 0}
@@ -324,6 +325,7 @@ input[type=date].inp::-webkit-calendar-picker-indicator{margin-left:auto}
 .cknone{width:100%;margin-top:10px}
 .cregrow{display:flex;align-items:center;gap:10px;margin-top:8px;background:var(--warm);border-radius:12px;padding:6px 6px 6px 12px}
 .creg-t{flex:1;font-size:13px;color:var(--warm-t);line-height:1.35}.creg-t b{font-weight:800}
+.cregrow .inp{width:auto;flex:0 1 150px;min-height:40px;height:40px;padding:6px 8px;font-size:14px;background:var(--card)}
 .cregrow .opt{width:auto;min-height:40px;padding:0 12px;font-size:14px;background:var(--card);white-space:nowrap}
 .pls{display:block;font-weight:500;font-size:11.5px;color:var(--sub);margin-top:2px}
 .steps{font-size:12.5px;color:var(--sub);margin:-2px 0 10px}
@@ -449,7 +451,7 @@ input[type=date].inp::-webkit-calendar-picker-indicator{margin-left:auto}
         <div data-s="11"><div class="lbl">보험</div><button type="button" class="pickb sm" id="bIns"></button></div>
         <div data-s="12"><div class="lbl">제휴카드</div><button type="button" class="pickb sm" id="bCard"></button></div>
       </div>
-      <div class="cregrow" id="cregBox" hidden><span class="creg-t" id="cregT"></span><button type="button" class="opt" id="cregBtn">카드 등록 완료</button></div>
+      <div class="cregrow" id="cregBox" hidden><span class="creg-t" id="cregT"></span><input class="inp" id="f_cregDate" type="date" hidden><button type="button" class="opt" id="cregBtn">카드 등록 완료</button></div>
 
       <div data-s="13" data-row>
       <div class="lbl">고객케어예정일</div>
@@ -601,6 +603,10 @@ input[type=date].inp::-webkit-calendar-picker-indicator{margin-left:auto}
 (()=>{
 'use strict';
 const $=id=>document.getElementById(id);
+/* 확대·축소 막기 (두 손가락 확대, 두 번 탭 확대) */
+['gesturestart','gesturechange','gestureend'].forEach(ev=>document.addEventListener(ev,e=>e.preventDefault(),{passive:false}));
+document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false});
+{let lt=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n-lt<300&&!e.target.closest('input,textarea,select'))e.preventDefault();lt=n},{passive:false})}
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=v=>Number(String(v||'').replace(/[^\d]/g,''))||0;
 const won=n=>Number(n||0).toLocaleString('ko-KR');
@@ -1027,6 +1033,7 @@ function syncCxlSvc(){const t=curSubText(),i=$('f_cxlSvc');if(careOn.cxl===true&
 [['cbDown','down'],['cbCxl','cxl']].forEach(([id,k])=>$(id).addEventListener('change',()=>{const on=$(id).checked;careOn[k]=on;
   const dk=k==='down'?'f_downDate':'f_cxlDate',o=$('f_openDate').value;
   if(on&&!$(dk).value&&o)$(dk).value=addMonths(o,6);
+  if(on&&k==='down')down181(false);
   if(k==='cxl'&&on&&!$('f_cxlSvc').value){$('f_cxlSvc').value=curSubText();cxlAuto=$('f_cxlSvc').value}
   drawCareOn();stepDone(13);
 }));
@@ -1082,10 +1089,15 @@ let cardReg=false;
 function drawCreg(){
   const on=!!fx.card&&!cardNone(fx.card);$('cregBox').hidden=!on||$('cregBox').closest('[data-row].off')!=null;if(!on)return;
   const due=$('f_openDate').value?addMonthsDays($('f_openDate').value,14):'',d=due?diff(due):null;
-  $('cregT').innerHTML='카드 등록 기한 <b>'+(due?shortDate(due)+(cardReg?'':' ('+(d<0?(-d)+'일 지남':d===0?'오늘':'D-'+d)+')'):'개통일 후 14일')+'</b>';
+  $('cregT').innerHTML=cardReg?'<span style="white-space:nowrap">등록일</span>':'카드 등록 기한 <b>'+(due?shortDate(due)+' ('+(d<0?(-d)+'일 지남':d===0?'오늘':'D-'+d)+')':'개통일 후 14일')+'</b>';
+  $('f_cregDate').hidden=!cardReg;
   $('cregBtn').classList.toggle('on',cardReg);$('cregBtn').textContent=cardReg?'✓ 카드 등록 완료':'카드 등록 완료';
 }
-$('cregBtn').onclick=()=>{cardReg=!cardReg;drawCreg()};
+$('cregBtn').onclick=()=>{cardReg=!cardReg;if(cardReg&&!$('f_cregDate').value)$('f_cregDate').value=ymd(new Date());drawCreg();if(cardReg)down181(true)};
+$('f_cregDate').addEventListener('change',()=>down181(true));
+/* 제휴카드 등록일 +181일 = 하향요금제 날짜 */
+const D181=181;
+function down181(say){const rd=$('f_cregDate').value;if(!cardReg||!rd||careOn.down!==true)return;const nd=addMonthsDays(rd,D181);if($('f_downDate').value!==nd){$('f_downDate').value=nd;if(say)toast('하향요금제 날짜를 카드 등록일 +181일('+shortDate(nd)+')로 맞췄어요')}}
 $('f_openDate').addEventListener('change',()=>drawCreg());
 function drawCard(){setTimeout(drawCreg,0);const b=$('bCard'),c=fx.card,k=fx.cardSel;b.classList.toggle('set',!!c&&!cardNone(c));b.innerHTML='<span class="pm">'+(c?'<b>'+esc(c)+'</b>'+(k&&k.total?'<small>총 '+manwon(k.total)+' 할인</small>':''):'선택 +')+'</span>'}
 $('bCard').onclick=()=>{const pm=$('f_pay').value.match(/(\d+)개월/);if(pm&&(pm[1]==='24'||pm[1]==='36'))CK.months=+pm[1];
@@ -1243,7 +1255,7 @@ function openForm(r,solo){
       plan:r&&r.plan?{name:r.plan,price:r.planPrice||planPrice(r.plan)}:null,
       sub:r&&r.sub?Object.assign({text:r.sub},r.subSel||{pi:null}):null,
       ins:r&&r.ins?{n:r.ins,p:r.insPrice||0}:null};
-  insOpen=!fx.ins;cardReg=!!(r&&r.cardReg);
+  insOpen=!fx.ins;cardReg=!!(r&&r.cardReg);$('f_cregDate').value=r&&r.cardRegDate||'';
   $('f_p2on').checked=!!(r&&r.phone2);$('p2Box').hidden=!$('f_p2on').checked;$('f_svc2').value=r&&r.phone2?to8(r.phone2):'';$('f_p2name').value=r&&r.phone2Name||'';
   document.querySelectorAll('[data-pw]').forEach(c=>c.checked=!!r&&r.phone2Who===c.dataset.pw);
   careOn={down:!!(r&&r.downDate),cxl:!!(r&&r.cxlDate)};cxlAuto=r?r.cxlSvc||'':'';
@@ -1298,7 +1310,7 @@ document.querySelectorAll('#form select').forEach(x=>x.addEventListener('change'
 $('add').onclick=()=>openForm(null);
 $('form').addEventListener('submit',async e=>{
   e.preventDefault();if(S.busy)return;
-  const v={};TXT.forEach(k=>v[k]=$('f_'+k).value.trim());CMB.forEach(k=>v[k]=combos[k].get());v.card=fx.card||'';v.cardReg=!cardNone(v.card)&&!!v.card&&cardReg;v.cardSel=fx.cardSel&&!cardNone(v.card)?fx.cardSel:null;
+  const v={};TXT.forEach(k=>v[k]=$('f_'+k).value.trim());CMB.forEach(k=>v[k]=combos[k].get());v.card=fx.card||'';v.cardReg=!cardNone(v.card)&&!!v.card&&cardReg;v.cardRegDate=v.cardReg?($('f_cregDate').value||ymd(new Date())):'';v.cardSel=fx.cardSel&&!cardNone(v.card)?fx.cardSel:null;
   ['arpu','rb','subsidy'].forEach(k=>v[k]=v[k]?num(v[k]):'');
   v.dev=fx.dv?Object.assign({},fx.dv):null;v.device=devText(fx.dv);
   const sd=$('f_svc').value.replace(/\D/g,'');v.svc=sd?'010-'+(sd.length>4?sd.slice(0,4)+'-'+sd.slice(4):sd):'';
@@ -1368,7 +1380,7 @@ function norm(r){
 }
 
 /* ===== 상세 ===== */
-const FIELDS=[['openDate','개통일',fmtDate],['openType','개통유형'],['name','고객명'],['svc','서비스번호'],['phone2','연락가능번호',(v,r)=>v+(r.phone2Who||r.phone2Name?' ('+[r.phone2Who,r.phone2Name].filter(Boolean).join(' ')+')':'')],['birth','생년월일'],['device','개통기기'],['contract','약정'],['plan','요금제'],['arpu','ARPU',v=>won(v)+'원'],['rb','RB',v=>won(v)+'원'],['sub','구독'],['ins','보험'],['card','제휴카드',(v,r)=>v+(r.cardSel&&r.cardSel.total?' (총 '+manwon(r.cardSel.total)+' 할인)':'')+(cardNone(v)?'':(r.cardReg?' · 카드 등록 완료':' · 카드 미등록 (기한 '+shortDate(cardDue(r))+')'))],['downDate','하향요금제 예정',(v,r)=>fmtDate(v)+(r.downPlan?' → '+r.downPlan:'')+(r.downDone?' · 완료':'')],['cxlDate','부가해지 예정',(v,r)=>fmtDate(v)+(r.cxlSvc?' · '+r.cxlSvc:'')+(r.cxlDone?' · 완료':'')],['subsidy','지원금',v=>won(v)+'원'],['pay','결제'],['prevDev','개통 전 기기'],['memo','비고']];
+const FIELDS=[['openDate','개통일',fmtDate],['openType','개통유형'],['name','고객명'],['svc','서비스번호'],['phone2','연락가능번호',(v,r)=>v+(r.phone2Who||r.phone2Name?' ('+[r.phone2Who,r.phone2Name].filter(Boolean).join(' ')+')':'')],['birth','생년월일'],['device','개통기기'],['contract','약정'],['plan','요금제'],['arpu','ARPU',v=>won(v)+'원'],['rb','RB',v=>won(v)+'원'],['sub','구독'],['ins','보험'],['card','제휴카드',(v,r)=>v+(r.cardSel&&r.cardSel.total?' (총 '+manwon(r.cardSel.total)+' 할인)':'')+(cardNone(v)?'':(r.cardReg?' · 카드 등록 완료'+(r.cardRegDate?' ('+shortDate(r.cardRegDate)+')':''):' · 카드 미등록 (기한 '+shortDate(cardDue(r))+')'))],['downDate','하향요금제 예정',(v,r)=>fmtDate(v)+(r.downPlan?' → '+r.downPlan:'')+(r.downDone?' · 완료':'')],['cxlDate','부가해지 예정',(v,r)=>fmtDate(v)+(r.cxlSvc?' · '+r.cxlSvc:'')+(r.cxlDone?' · 완료':'')],['subsidy','지원금',v=>won(v)+'원'],['pay','결제'],['prevDev','개통 전 기기'],['memo','비고']];
 const has=v=>Array.isArray(v)?v.length>0:v!==''&&v!=null;
 const ED={openDate:1,openType:2,name:3,svc:4,phone2:4,birth:5,device:6,subsidy:7,pay:7,contract:8,plan:9,sub:9,arpu:10,rb:10,ins:11,card:12,downDate:13,cxlDate:13,memo:14};
 $('dBody').addEventListener('click',e=>{if(e.target.closest('a'))return;const row=e.target.closest('[data-ed]');if(!row)return;const r=S.rows.find(x=>x.id===S.cur);if(r)openForm(r,+row.dataset.ed)});
@@ -1392,7 +1404,9 @@ $('dEdit').onclick=()=>{const r=S.rows.find(x=>x.id===S.cur);if(r)openForm(r)};
 });
 $('dCreg').onclick=async()=>{
   const r=S.rows.find(x=>x.id===S.cur);if(!r||S.busy)return;S.busy=true;
-  try{await putRec(r.id,Object.assign(strip(r),{cardReg:!r.cardReg}));closeSheets();toast(r.cardReg?'카드 등록 완료를 취소했어요':'카드 등록 완료로 표시했어요')}
+  const on=!r.cardReg,td=ymd(new Date()),up={cardReg:on,cardRegDate:on?td:''};let msg=on?'카드 등록 완료로 표시했어요':'카드 등록 완료를 취소했어요';
+  if(on&&r.downDate&&!r.downDone){up.downDate=addMonthsDays(td,D181);msg+='. 하향요금제 날짜를 '+shortDate(up.downDate)+'(등록일 +181일)로 맞췄어요'}
+  try{await putRec(r.id,Object.assign(strip(r),up));closeSheets();toast(msg)}
   catch(x){toast(errText(x))}finally{S.busy=false}
 };
 $('dDel').onclick=()=>{$('dConfirm').hidden=false};
