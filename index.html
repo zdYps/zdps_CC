@@ -117,7 +117,7 @@ body.shield #app{filter:blur(18px)}
 .dr{cursor:pointer;align-items:center}.dr .ed{font-style:normal;color:var(--sub);font-size:15px;flex:none}.dr .emp{font-style:normal;color:var(--sub);font-weight:500}
 .tl{display:inline-flex;gap:6px;margin-left:8px;vertical-align:middle}.tl a{font-size:12.5px;font-weight:700;padding:4px 10px;border-radius:99px;background:var(--pri-bg);color:var(--pri);text-decoration:none}
 .sec h4.tt{cursor:pointer;display:flex;align-items:center;gap:6px;-webkit-user-select:none;user-select:none}.sec h4.tt::after{content:'ⓘ';font-weight:600;color:var(--sub);font-size:14px}.sec h4.tt.op::after{color:var(--pri)}
-#secPw h4.tt::after{content:'›';font-size:18px;transition:transform .2s}#secPw h4.tt.op::after{transform:rotate(90deg)}
+#sSheet .sec h4.tt::after{content:'›';font-size:18px;transition:transform .2s;margin-left:auto}#sSheet .sec h4.tt.op::after{transform:rotate(90deg);color:var(--pri)}#sSheet .sec h4.tt{padding:4px 0;margin:0}
 .tipb{position:relative;background:#2b2d36;color:#fff!important;border-radius:12px;padding:10px 12px!important;font-size:13px!important;line-height:1.55;margin:4px 0 8px!important}.tipb b{color:#fff}.tipb::before{content:'';position:absolute;left:18px;top:-6px;border:6px solid transparent;border-top:0;border-bottom-color:#2b2d36}
 #pwForm .tipb{margin-top:8px!important}
 .syncl{grid-column:1/-1;display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:600;color:var(--sub);padding:2px 4px}.syncl input{width:18px;height:18px;margin:0;accent-color:var(--pri)}
@@ -544,8 +544,8 @@ input[type=date].inp::-webkit-calendar-picker-indicator{margin-left:auto}
     <div class="acts" id="lockBox" style="margin-top:8px"><button class="btn n" id="bLock2">지금 잠그기</button><button class="btn n" id="bConn2">연결 주소 바꾸기</button></div>
 
     <div class="sec" id="secPw">
-      <h4 class="tt" data-tip="pwForm">비밀번호 변경</h4>
-      <form id="pwForm" novalidate hidden>
+      <h4>비밀번호 변경</h4>
+      <form id="pwForm" novalidate>
         <p class="tipb">바꾸면 저장된 모든 고객 정보를 새 비밀번호로 다시 암호화해요. 새 비밀번호는 10자 이상, 영문·숫자·특수문자를 모두 넣어 주세요.</p>
         <div class="pw"><input class="inp" id="pOld" type="password" autocomplete="current-password" placeholder="지금 비밀번호"></div>
         <div class="pw"><input class="inp" id="pNew" type="password" autocomplete="new-password" placeholder="새 비밀번호"></div>
@@ -556,27 +556,21 @@ input[type=date].inp::-webkit-calendar-picker-indicator{margin-left:auto}
     </div>
 
     <div class="sec">
-      <h4 class="tt" data-tip="calInfo">아이폰 캘린더 알림</h4>
-      <p class="tipb" id="calInfo" hidden></p>
+      <h4>아이폰 캘린더 알림</h4>
+      <p class="tipb" id="calInfo"></p>
       <div class="acts" style="margin-top:6px" id="calBox"><button class="btn n" id="bCalAll">케어 일정 전체 다시 보내기</button></div>
     </div>
 
     <div class="sec" id="secMove" hidden>
-      <h4 class="tt" data-tip="mvTip">구글 시트 버전으로 옮기기</h4>
-      <p class="tipb" id="mvTip" hidden>이 화면(아티팩트)에 저장된 고객 <b id="mvN">0</b>건을 깃허브 주소로 연 고객관리로 옮겨요. 아래 버튼으로 복사한 뒤, 깃허브 쪽 <b>설정 → 고객 가져오기</b>에 붙여넣으세요. 복사한 내용은 암호화되지 않으니 붙여넣은 뒤 다른 곳에 저장하지 마세요.</p>
+      <h4>구글 시트 버전으로 옮기기</h4>
+      <p class="tipb" id="mvTip">이 화면(아티팩트)에 저장된 고객 <b id="mvN">0</b>건을 깃허브 주소로 연 고객관리로 옮겨요. 아래 버튼으로 복사한 뒤, 깃허브 쪽 <b>설정 → 고객 가져오기</b>에 붙여넣으세요. 복사한 내용은 암호화되지 않으니 붙여넣은 뒤 다른 곳에 저장하지 마세요.</p>
       <div class="acts" style="margin-top:6px"><button class="btn n" id="bMove">옮기기용으로 복사</button></div>
     </div>
 
-    <div class="sec" id="secSub">
-      <h4 class="tt" data-tip="subTip">지원금 단위 고치기 (임시)</h4>
-      <p class="tipb" id="subTip" hidden>장부에서 만 원 단위로 적힌 지원금(10 → 100,000원, 20.5 → 205,000원)이 10원, 205원처럼 들어간 고객을 찾아 바꿔요. 바꾸기 전에 목록을 꼭 확인하세요.</p>
-      <div class="acts" style="margin-top:6px"><button class="btn n" id="bSubFind">고칠 고객 찾기</button><button class="btn s" id="bSubGo" hidden>바꾸기</button></div>
-      <div class="pv" id="subPv" hidden style="background:var(--bg);border-radius:14px;padding:12px 14px;margin-top:10px;font-size:13.5px;line-height:1.7"></div>
-    </div>
 
     <div class="sec imp" id="secImp">
-      <h4 class="tt" data-tip="impTip">고객정보 가져오기(Numbers)</h4>
-      <p class="tipb" id="impTip" hidden>넘버스에서 한 달 표를 전체 선택해 <b>복사</b>한 뒤 아래에 붙여넣으세요. 제목줄(개통일·고객명…)까지 같이 복사하면 칸을 자동으로 맞춰요. CSV 파일을 골라도 돼요.</p>
+      <h4>고객정보 가져오기(Numbers)</h4>
+      <p class="tipb" id="impTip">넘버스에서 한 달 표를 전체 선택해 <b>복사</b>한 뒤 아래에 붙여넣으세요. 제목줄(개통일·고객명…)까지 같이 복사하면 칸을 자동으로 맞춰요. CSV 파일을 골라도 돼요.</p>
       <div class="row"><select class="inp" id="iYear"></select><input type="file" id="iFile" accept=".csv,.tsv,.txt,text/csv,text/plain" multiple style="flex:1;font-size:12px;min-width:0"></div>
       <textarea class="inp" id="iText" placeholder="여기에 붙여넣기"></textarea>
       <label class="chk"><input type="checkbox" id="iDupOk"> 개통일·서비스번호가 같은 고객도 건너뛰지 않고 모두 넣기</label>
@@ -586,8 +580,8 @@ input[type=date].inp::-webkit-calendar-picker-indicator{margin-left:auto}
     </div>
 
     <div class="sec">
-      <h4 class="tt" data-tip="bkTip">백업 내보내기</h4>
-      <p class="tipb" id="bkTip" hidden>모든 고객 정보를 엑셀에서 열 수 있는 CSV 파일로 받아요. <b>이 파일은 암호화되지 않으니</b> 보관에 주의하세요.</p>
+      <h4>백업 내보내기</h4>
+      <p class="tipb" id="bkTip">모든 고객 정보를 엑셀에서 열 수 있는 CSV 파일로 받아요. <b>이 파일은 암호화되지 않으니</b> 보관에 주의하세요.</p>
       <div class="acts" style="margin-top:6px"><button class="btn n" id="bCsv">CSV 파일 받기</button><button class="btn n" id="bCsvCopy">CSV 복사</button></div>
     </div>
   </div>
@@ -1434,13 +1428,14 @@ $('dYes').onclick=async()=>{
 };
 
 /* ===== 설정 ===== */
-document.querySelectorAll('#sSheet h4.tt').forEach(h=>h.onclick=()=>{const t=$(h.dataset.tip);t.hidden=!t.hidden;h.classList.toggle('op',!t.hidden)});
+/* 설정 메뉴: 모두 접혀 있다가 제목을 누르면 열림 */
+document.querySelectorAll('#sSheet .sec').forEach(sec=>{const h=sec.querySelector('h4'),b=document.createElement('div');b.className='secb';b.hidden=true;while(h.nextSibling)b.appendChild(h.nextSibling);sec.appendChild(b);h.classList.add('tt');h.onclick=()=>{b.hidden=!b.hidden;h.classList.toggle('op',!b.hidden)}});
 $('bCalAll').onclick=async()=>{
   const b=$('bCalAll');busyBtn(b,true,'보내는 중…');let n=0;
   try{await careBulk(S.rows);S.rows.forEach(r=>n+=careItems(r).filter(x=>!x.done).length);toast('케어 일정 '+n+'건을 캘린더에 맞췄어요')}
   catch(e){toast(errText(e))}finally{busyBtn(b,false)}
 };
-$('bSet').onclick=()=>{document.querySelectorAll('#sSheet h4.tt').forEach(h=>{$(h.dataset.tip).hidden=true;h.classList.remove('op')});$('subPv').hidden=true;$('bSubGo').hidden=true;
+$('bSet').onclick=()=>{document.querySelectorAll('#sSheet .sec').forEach(sec=>{sec.querySelector('.secb').hidden=true;sec.querySelector('h4').classList.remove('op')});
   $('calInfo').textContent=calOn()?'고객케어예정일이 있는 고객을 저장하면 구글 캘린더 \'고객케어\'에 당일 오전 10시 알림 일정이 만들어져요. 아이폰 설정 > 캘린더 > 계정에 같은 구글 계정을 추가하면 아이폰 캘린더로 알림이 와요.':'구글 시트에 연결하면 켜져요. 그때부터 케어예정일 당일 오전 10시에 아이폰 캘린더로 알림이 와요.';
   $('calBox').hidden=!calOn();$('pErr').textContent='';
   $('secMove').hidden=!DEV;$('lockBox').hidden=DEV;$('mvN').textContent=S.rows.length;
@@ -1468,21 +1463,6 @@ function csvText(){
   const lines=[head.map(cell).join(',')].concat(S.rows.slice().sort((a,b)=>(a.openDate||'').localeCompare(b.openDate||'')).map(r=>FIELDS.map(([k,t,f])=>cell(has(r[k])?(f?f(r[k],r):r[k]):'')).join(',')));
   return lines.join('\r\n');
 }
-/* 임시: 만 원 단위로 들어간 지원금 고치기 */
-const subFix=v=>{const n=num(v);if(!n||n>=1000)return 0;return n<100?n*10000:n*1000};
-let subList=[];
-$('bSubFind').onclick=()=>{
-  subList=S.rows.filter(r=>subFix(r.subsidy)).sort((a,b)=>(a.openDate||'').localeCompare(b.openDate||''));
-  const pv=$('subPv');pv.hidden=false;
-  if(!subList.length){pv.innerHTML='고칠 지원금이 없어요.';$('bSubGo').hidden=true;return}
-  pv.innerHTML='<b>'+subList.length+'건</b>을 이렇게 바꿔요<br>'+subList.map(r=>esc(shortDate(r.openDate||'')+' '+r.name+' · '+won(num(r.subsidy))+'원 → '+won(subFix(r.subsidy))+'원')).join('<br>')+'<br><span style="color:var(--sub)">100~999는 소수점이 빠진 걸로 봐요 (205 → 205,000원)</span>';
-  $('bSubGo').hidden=false;$('bSubGo').textContent=subList.length+'건 바꾸기';
-};
-$('bSubGo').onclick=async()=>{
-  if(!subList.length||S.busy)return;S.busy=true;const b=$('bSubGo');busyBtn(b,true,'바꾸는 중…');
-  try{await putMany(subList.map(r=>({id:r.id,v:Object.assign(strip(r),{subsidy:subFix(r.subsidy)})})));render();toast(subList.length+'건의 지원금을 고쳤어요');subList=[];$('subPv').hidden=true;b.hidden=true}
-  catch(e){render();toast(errText(e))}finally{S.busy=false;busyBtn(b,false)}
-};
 $('bMove').onclick=async()=>{if(!S.rows.length){toast('옮길 기록이 없어요');return}const t=JSON.stringify({cmMove:1,rows:S.rows.map(strip)});try{await navigator.clipboard.writeText(t);toast(S.rows.length+'건을 복사했어요. 깃허브 쪽에 붙여넣으세요')}catch(e){toast('복사가 막혀 있어요')}};
 $('bCsvCopy').onclick=async()=>{if(!S.rows.length){toast('내보낼 기록이 없어요');return}try{await navigator.clipboard.writeText(csvText());toast('복사했어요. 엑셀이나 메모에 붙여넣으세요')}catch(e){toast('복사가 막혀 있어요')}};
 $('bCsv').onclick=()=>{
