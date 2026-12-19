@@ -901,12 +901,12 @@ addEventListener('pageshow',()=>{if(!document.hidden)document.body.classList.rem
 /* ===== 목록 ===== */
 function inMonth(r){return S.all||(r.openDate||'').slice(0,7)===S.month}
 const CK2={down:['하향요금제','downDate','downDone','downPlan','y'],cxl:['부가해지','cxlDate','cxlDone','cxlSvc','v']};
-function careItems(r){return Object.keys(CK2).filter(k=>r[CK2[k][1]]).map(k=>({k,r,date:r[CK2[k][1]],done:!!r[CK2[k][2]],label:CK2[k][0],info:r[CK2[k][3]]||''}))}
+function careItems(r){return Object.keys(CK2).filter(k=>/^\d{4}-\d{2}-\d{2}$/.test(r[CK2[k][1]]||'')).map(k=>({k,r,date:r[CK2[k][1]],done:!!r[CK2[k][2]],label:CK2[k][0],info:r[CK2[k][3]]||''}))}
 function careBadge(r,it){
   const all=careItems(r);if(!all.length)return '';
   const open=all.filter(x=>!x.done).sort((a,b)=>a.date.localeCompare(b.date));
   if(!it){if(!open.length)return '<span class="dd ok">케어 완료</span>';it=open[0]}
-  const d=diff(it.date);
+  if(!it||!it.date)return '';const d=diff(it.date);if(d==null||isNaN(d))return '';
   if(d===0)return '<span class="dd today">케어 오늘</span>';
   if(d<0)return '<span class="dd late">케어 '+(-d)+'일 지남</span>';
   return '<span class="dd'+(d<=7?' soon':'')+'">케어 D-'+d+'</span>';
@@ -955,7 +955,7 @@ function render(){
     const g={late:[],soon:[],later:[]};
     cpl.forEach(r=>{const d=diff(cardDue(r));g[d<0?'late':d<=3?'soon':'later'].push(r)});
     el.innerHTML='<p class="note">개통 후 14일 안에 제휴카드를 등록해야 해요</p>'+[['late','기한 지남'],['soon','3일 이내'],['later','여유 있음']].filter(([k])=>g[k].length)
-      .map(([k,t])=>'<div class="grp '+(k==='soon'?'today':k)+'">'+t+' · '+g[k].length+'건</div><div class="list">'+g[k].map(card).join('')+'</div>').join('');
+      .map(([k,t])=>'<div class="grp '+(k==='soon'?'today':k)+'">'+t+' · '+g[k].length+'건</div><div class="list">'+g[k].map(r=>card(r)).join('')+'</div>').join('');
     return;
   }
   if(S.tab==='care'){
@@ -969,7 +969,7 @@ function render(){
   }
   const list=(q?S.rows:mr).filter(r=>match(r,q)).sort((a,b)=>(b.openDate||'').localeCompare(a.openDate||'')||(b.u||0)-(a.u||0));
   if(!list.length){el.innerHTML='<div class="empty">'+(q?'검색 결과가 없어요.':'이 기간에 등록된 고객이 없어요.<br>아래 <b>＋ 고객 등록</b>으로 추가하세요.')+'</div>';return}
-  el.innerHTML=(q&&!S.all?'<p class="note">검색은 전체 기간에서 찾아요</p>':'')+'<div class="list">'+list.map(card).join('')+'</div>';
+  el.innerHTML=(q&&!S.all?'<p class="note">검색은 전체 기간에서 찾아요</p>':'')+'<div class="list">'+list.map(r=>card(r)).join('')+'</div>';
 }
 $('q').addEventListener('input',render);
 {let tt;const tip=$('sArpuT');$('arpuCard').onclick=()=>{clearTimeout(tt);if(!tip.hidden||!tip.textContent){tip.hidden=true;return}tip.hidden=false;tt=setTimeout(()=>tip.hidden=true,2500)}}
@@ -994,7 +994,7 @@ function drawCalendar(){
   const sel=calSel&&calSel.slice(0,7)===calYM?calSel:'';
   const rows=sel?(by[sel]||[]):list.slice().sort((a,b)=>(a.openDate||'').localeCompare(b.openDate||''));
   $('cDay').innerHTML=!rows.length?'<div class="empty" style="padding:18px 0">'+(sel?fmtDate(sel)+'에는 개통 고객이 없어요.':'이 달에는 개통 고객이 없어요.')+'</div>':
-    '<div class="grp">'+(sel?esc(fmtDate(sel))+' · '+rows.length+'건':'이 달 개통 고객 · 날짜를 누르면 그날만 보여요')+'</div><div class="list">'+rows.map(card).join('')+'</div>';
+    '<div class="grp">'+(sel?esc(fmtDate(sel))+' · '+rows.length+'건':'이 달 개통 고객 · 날짜를 누르면 그날만 보여요')+'</div><div class="list">'+rows.map(r=>card(r)).join('')+'</div>';
 }
 $('mLabel').onclick=()=>{calYM=S.all?ymd(new Date()).slice(0,7):S.month;calSel='';drawCalendar();openSheet('cSheet')};
 $('cPrev').onclick=()=>{const[y,m]=calYM.split('-').map(Number),d=new Date(y,m-2,1);calYM=d.getFullYear()+'-'+pad(d.getMonth()+1);calSel='';drawCalendar()};
