@@ -116,6 +116,11 @@ body.shield #app{filter:blur(18px)}
 #form.solo [data-row].rsel{display:flex;gap:8px}#form.solo [data-row].rsel>.son{flex:1;min-width:0}#form.solo:not(.s12) #cregBox{display:none}
 .dr{cursor:pointer;align-items:center}.dr .ed{font-style:normal;color:var(--sub);font-size:15px;flex:none}.dr .emp{font-style:normal;color:var(--sub);font-weight:500}
 .tl{display:inline-flex;gap:6px;margin-left:8px;vertical-align:middle}.tl a{font-size:12.5px;font-weight:700;padding:4px 10px;border-radius:99px;background:var(--pri-bg);color:var(--pri);text-decoration:none}
+.sec h4.tt{cursor:pointer;display:flex;align-items:center;gap:6px;-webkit-user-select:none;user-select:none}.sec h4.tt::after{content:'ⓘ';font-weight:600;color:var(--sub);font-size:14px}.sec h4.tt.op::after{color:var(--pri)}
+#secPw h4.tt::after{content:'›';font-size:18px;transition:transform .2s}#secPw h4.tt.op::after{transform:rotate(90deg)}
+.tipb{position:relative;background:#2b2d36;color:#fff!important;border-radius:12px;padding:10px 12px!important;font-size:13px!important;line-height:1.55;margin:4px 0 8px!important}.tipb b{color:#fff}.tipb::before{content:'';position:absolute;left:18px;top:-6px;border:6px solid transparent;border-top:0;border-bottom-color:#2b2d36}
+#pwForm .tipb{margin-top:8px!important}
+.syncl{grid-column:1/-1;display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:600;color:var(--sub);padding:2px 4px}.syncl input{width:18px;height:18px;margin:0;accent-color:var(--pri)}
 .cfg .cgp{display:contents}.cfg .cgp.off{display:none}
 .imp textarea{width:100%;min-height:120px;font-size:13px;text-align:left!important}
 .imp .row{display:flex;gap:8px;align-items:center;margin:8px 0}.imp .row select{flex:0 0 120px}
@@ -461,7 +466,8 @@ input[type=date].inp::-webkit-calendar-picker-indicator{margin-left:auto}
         <span class="ctag n">요금제</span><button type="button" class="pickb sm wide" id="bDown"></button><input type="hidden" id="f_downPlan"></div>
         <label class="ctag c ckt"><input type="checkbox" id="cbCxl">부가해지</label><span class="cof wide" id="oCxl">체크하면 입력해요</span>
         <div class="cgp" id="gCxl"><input class="inp" id="f_cxlDate" type="date"><button type="button" class="opt" data-m="6" data-k="cxlDate">+6개월</button>
-        <span class="ctag n">서비스</span><input class="inp wide" id="f_cxlSvc" placeholder="해지할 부가서비스" autocomplete="off"></div>
+        <span class="ctag n">서비스</span><input class="inp wide" id="f_cxlSvc" placeholder="해지할 부가서비스" autocomplete="off">
+        <label class="syncl"><input type="checkbox" id="f_cxlSync">부가해지 날짜를 하향요금제 날짜와 같게 맞추기</label></div>
       </div>
       </div>
 
@@ -534,17 +540,15 @@ input[type=date].inp::-webkit-calendar-picker-indicator{margin-left:auto}
   <div class="in">
     <div class="grab"></div>
     <div class="sh"><h3>설정</h3><button class="x" data-close aria-label="닫기">✕</button></div>
-    <div id="secAl"><div class="lbl">자동 잠금 (쓰지 않을 때)</div>
-    <div class="chips" id="alChips"></div></div>
     <p class="note" id="connInfo" style="text-align:left;padding:10px 0 0"></p>
     <div class="acts" id="lockBox" style="margin-top:8px"><button class="btn n" id="bLock2">지금 잠그기</button><button class="btn n" id="bConn2">연결 주소 바꾸기</button></div>
 
     <div class="sec" id="secPw">
-      <h4>비밀번호 변경</h4>
-      <p>바꾸면 저장된 모든 고객 정보를 새 비밀번호로 다시 암호화해요.</p>
-      <form id="pwForm" novalidate>
+      <h4 class="tt" data-tip="pwForm">비밀번호 변경</h4>
+      <form id="pwForm" novalidate hidden>
+        <p class="tipb">바꾸면 저장된 모든 고객 정보를 새 비밀번호로 다시 암호화해요. 새 비밀번호는 10자 이상, 영문·숫자·특수문자를 모두 넣어 주세요.</p>
         <div class="pw"><input class="inp" id="pOld" type="password" autocomplete="current-password" placeholder="지금 비밀번호"></div>
-        <div class="pw"><input class="inp" id="pNew" type="password" autocomplete="new-password" placeholder="새 비밀번호 (10자 이상, 영문·숫자·특수문자)"></div>
+        <div class="pw"><input class="inp" id="pNew" type="password" autocomplete="new-password" placeholder="새 비밀번호"></div>
         <div class="pw"><input class="inp" id="pNew2" type="password" autocomplete="new-password" placeholder="새 비밀번호 확인"></div>
         <p class="err" id="pErr"></p>
         <div class="acts" style="margin-top:6px"><button class="btn s" type="submit" id="pGo">비밀번호 변경</button></div>
@@ -552,26 +556,27 @@ input[type=date].inp::-webkit-calendar-picker-indicator{margin-left:auto}
     </div>
 
     <div class="sec">
-      <h4>아이폰 캘린더 알림</h4>
-      <p id="calInfo"></p>
+      <h4 class="tt" data-tip="calInfo">아이폰 캘린더 알림</h4>
+      <p class="tipb" id="calInfo" hidden></p>
       <div class="acts" style="margin-top:6px" id="calBox"><button class="btn n" id="bCalAll">케어 일정 전체 다시 보내기</button></div>
     </div>
 
     <div class="sec" id="secMove" hidden>
-      <h4>구글 시트 버전으로 옮기기</h4>
-      <p>이 화면(아티팩트)에 저장된 고객 <b id="mvN">0</b>건을 깃허브 주소로 연 고객관리로 옮겨요. 아래 버튼으로 복사한 뒤, 깃허브 쪽 <b>설정 → 고객 가져오기</b>에 붙여넣으세요. 복사한 내용은 암호화되지 않으니 붙여넣은 뒤 다른 곳에 저장하지 마세요.</p>
+      <h4 class="tt" data-tip="mvTip">구글 시트 버전으로 옮기기</h4>
+      <p class="tipb" id="mvTip" hidden>이 화면(아티팩트)에 저장된 고객 <b id="mvN">0</b>건을 깃허브 주소로 연 고객관리로 옮겨요. 아래 버튼으로 복사한 뒤, 깃허브 쪽 <b>설정 → 고객 가져오기</b>에 붙여넣으세요. 복사한 내용은 암호화되지 않으니 붙여넣은 뒤 다른 곳에 저장하지 마세요.</p>
       <div class="acts" style="margin-top:6px"><button class="btn n" id="bMove">옮기기용으로 복사</button></div>
     </div>
 
-    <div class="sec" id="secDash">
-      <h4>제휴카드 '-' 정리 (임시)</h4>
-      <p>제휴카드가 '-'로 적힌 고객 <b id="dashN">0</b>건을 모두 '선택안함'으로 바꿔요.</p>
-      <div class="acts" style="margin-top:6px"><button class="btn n" id="bDash">'-'를 선택안함으로 바꾸기</button></div>
+    <div class="sec" id="secSub">
+      <h4 class="tt" data-tip="subTip">지원금 단위 고치기 (임시)</h4>
+      <p class="tipb" id="subTip" hidden>장부에서 만 원 단위로 적힌 지원금(10 → 100,000원, 20.5 → 205,000원)이 10원, 205원처럼 들어간 고객을 찾아 바꿔요. 바꾸기 전에 목록을 꼭 확인하세요.</p>
+      <div class="acts" style="margin-top:6px"><button class="btn n" id="bSubFind">고칠 고객 찾기</button><button class="btn s" id="bSubGo" hidden>바꾸기</button></div>
+      <div class="pv" id="subPv" hidden style="background:var(--bg);border-radius:14px;padding:12px 14px;margin-top:10px;font-size:13.5px;line-height:1.7"></div>
     </div>
 
     <div class="sec imp" id="secImp">
-      <h4>고객 가져오기 (넘버스 장부)</h4>
-      <p>넘버스에서 한 달 표를 전체 선택해 <b>복사</b>한 뒤 아래에 붙여넣으세요. 제목줄(개통일·고객명…)까지 같이 복사하면 칸을 자동으로 맞춰요. CSV 파일을 골라도 돼요.</p>
+      <h4 class="tt" data-tip="impTip">고객정보 가져오기(Numbers)</h4>
+      <p class="tipb" id="impTip" hidden>넘버스에서 한 달 표를 전체 선택해 <b>복사</b>한 뒤 아래에 붙여넣으세요. 제목줄(개통일·고객명…)까지 같이 복사하면 칸을 자동으로 맞춰요. CSV 파일을 골라도 돼요.</p>
       <div class="row"><select class="inp" id="iYear"></select><input type="file" id="iFile" accept=".csv,.tsv,.txt,text/csv,text/plain" multiple style="flex:1;font-size:12px;min-width:0"></div>
       <textarea class="inp" id="iText" placeholder="여기에 붙여넣기"></textarea>
       <label class="chk"><input type="checkbox" id="iDupOk"> 개통일·서비스번호가 같은 고객도 건너뛰지 않고 모두 넣기</label>
@@ -581,8 +586,8 @@ input[type=date].inp::-webkit-calendar-picker-indicator{margin-left:auto}
     </div>
 
     <div class="sec">
-      <h4>백업 내보내기</h4>
-      <p>모든 고객 정보를 엑셀에서 열 수 있는 CSV 파일로 받아요. <b>이 파일은 암호화되지 않으니</b> 보관에 주의하세요.</p>
+      <h4 class="tt" data-tip="bkTip">백업 내보내기</h4>
+      <p class="tipb" id="bkTip" hidden>모든 고객 정보를 엑셀에서 열 수 있는 CSV 파일로 받아요. <b>이 파일은 암호화되지 않으니</b> 보관에 주의하세요.</p>
       <div class="acts" style="margin-top:6px"><button class="btn n" id="bCsv">CSV 파일 받기</button><button class="btn n" id="bCsvCopy">CSV 복사</button></div>
     </div>
   </div>
@@ -823,7 +828,7 @@ async function devOpen(){
   }catch(e){$('lock').hidden=false;view('',errText(e))}
 }
 async function boot(){
-  if(DEV){$('lock').hidden=true;['secAl','secPw'].forEach(id=>$(id).hidden=true);return devOpen()}
+  if(DEV){$('lock').hidden=true;['secPw'].forEach(id=>$(id).hidden=true);return devOpen()}
   $('lock').hidden=false;$('app').hidden=true;
   if(!window.crypto||!crypto.subtle){view('', '이 브라우저는 암호화를 지원하지 않아요. 사파리나 크롬 최신 버전으로 열어 주세요.');return}
   if(!conn){view('vConn','저장할 구글 시트의 Apps Script 웹 앱 주소를 입력하세요. 주소는 이 기기에만 기억돼요.');return}
@@ -898,10 +903,10 @@ const AL=[1,3,5,10];
 let alMin=lsGet('cm-autolock',5),last=Date.now(),hiddenAt=0;
 const touch=()=>{last=Date.now()};
 ['pointerdown','keydown','input','scroll'].forEach(ev=>addEventListener(ev,touch,{passive:true,capture:true}));
-setInterval(()=>{if(!DEV&&S.key&&Date.now()-last>alMin*60000)lockNow('오래 쓰지 않아서 잠갔어요')},15000);
+
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden){hiddenAt=Date.now();document.body.classList.add('shield')}
-  else{document.body.classList.remove('shield');if(!DEV&&S.key&&hiddenAt&&Date.now()-hiddenAt>alMin*60000)lockNow('오래 쓰지 않아서 잠갔어요');else touch()}
+  else{document.body.classList.remove('shield');touch()}
 });
 addEventListener('pagehide',()=>document.body.classList.add('shield'));
 addEventListener('pageshow',()=>{if(!document.hidden)document.body.classList.remove('shield')});
@@ -1035,11 +1040,12 @@ function syncCxlSvc(){const t=curSubText(),i=$('f_cxlSvc');if(careOn.cxl===true&
   const dk=k==='down'?'f_downDate':'f_cxlDate',o=$('f_openDate').value;
   if(on&&!$(dk).value&&o)$(dk).value=addMonths(o,6);
   if(on&&k==='down')down181(false);
+  if(!on&&k==='down')$('f_cxlSync').checked=false;syncCxl();
   if(k==='cxl'&&on&&!$('f_cxlSvc').value){$('f_cxlSvc').value=curSubText();cxlAuto=$('f_cxlSvc').value}
   drawCareOn();stepDone(13);
 }));
 $('bDown').onclick=()=>openPicker('plan',true);
-$('careQuick').onclick=e=>{const c=e.target.closest('[data-m]');if(!c)return;const o=$('f_openDate').value;if(!o){toast('개통일을 먼저 넣어 주세요');return}$('f_'+c.dataset.k).value=addMonths(o,+c.dataset.m)};
+$('careQuick').onclick=e=>{const c=e.target.closest('[data-m]');if(!c)return;const o=$('f_openDate').value;if(!o){toast('개통일을 먼저 넣어 주세요');return}$('f_'+c.dataset.k).value=addMonths(o,+c.dataset.m);if(c.dataset.k==='downDate')syncCxl();else if($('f_cxlSync').checked&&$('f_cxlDate').value!==$('f_downDate').value)$('f_cxlSync').checked=false};
 document.querySelectorAll('[data-money]').forEach(i=>i.addEventListener('input',()=>{const d=i.value.replace(/\D/g,'').replace(/^0+(?=\d)/,'').slice(0,9);i.value=d?Number(d).toLocaleString('ko-KR'):''}));
 const p8=e=>{const d=e.target.value.replace(/\D/g,'').slice(0,8);e.target.value=d.length>4?d.slice(0,4)+'-'+d.slice(4):d};$('f_svc2').addEventListener('input',p8);
 $('f_p2on').addEventListener('change',()=>{$('p2Box').hidden=!$('f_p2on').checked});
@@ -1103,7 +1109,11 @@ $('cregBtn').onclick=()=>{cardReg=!cardReg;if(cardReg&&!$('f_cregDate').value)$(
 $('f_cregDate').addEventListener('change',()=>down181(true));
 /* 제휴카드 등록일 +181일 = 하향요금제 날짜 */
 const D181=181;
-function down181(say){const rd=$('f_cregDate').value;if(!cardReg||!rd||careOn.down!==true)return;const nd=addMonthsDays(rd,D181);if($('f_downDate').value!==nd){$('f_downDate').value=nd;if(say)toast('하향요금제 날짜를 카드 등록일 +181일('+shortDate(nd)+')로 맞췄어요')}}
+function syncCxl(){if(!$('f_cxlSync').checked)return;if(careOn.down!==true||!$('f_downDate').value)return;$('f_cxlDate').value=$('f_downDate').value}
+$('f_cxlSync').addEventListener('change',()=>{if($('f_cxlSync').checked&&(careOn.down!==true||!$('f_downDate').value)){$('f_cxlSync').checked=false;toast('하향요금제를 먼저 체크하고 날짜를 넣어 주세요');return}syncCxl()});
+$('f_downDate').addEventListener('change',syncCxl);
+$('f_cxlDate').addEventListener('change',()=>{if($('f_cxlSync').checked&&$('f_cxlDate').value!==$('f_downDate').value)$('f_cxlSync').checked=false});
+function down181(say){const rd=$('f_cregDate').value;if(!cardReg||!rd||careOn.down!==true)return;const nd=addMonthsDays(rd,D181);if($('f_downDate').value!==nd){$('f_downDate').value=nd;syncCxl();if(say)toast('하향요금제 날짜를 카드 등록일 +181일('+shortDate(nd)+')로 맞췄어요'+($('f_cxlSync').checked?'. 부가해지도 같은 날로 바꿨어요':''))}}
 $('f_openDate').addEventListener('change',()=>drawCreg());
 function drawCard(){setTimeout(drawCreg,0);const b=$('bCard'),c=fx.card,k=fx.cardSel;b.classList.toggle('set',!!c&&!cardNone(c));b.innerHTML='<span class="pm">'+(c?'<b>'+esc(c)+'</b>'+(k&&k.total?'<small>총 '+manwon(k.total)+' 할인</small>':''):'선택 +')+'</span>'}
 $('bCard').onclick=()=>{const pm=$('f_pay').value.match(/(\d+)개월/);if(pm&&(pm[1]==='24'||pm[1]==='36'))CK.months=+pm[1];
@@ -1261,7 +1271,7 @@ function openForm(r,solo){
       plan:r&&r.plan?{name:r.plan,price:r.planPrice||planPrice(r.plan)}:null,
       sub:r&&r.sub?Object.assign({text:r.sub},r.subSel||{pi:null}):null,
       ins:r&&r.ins?{n:r.ins,p:r.insPrice||0}:null};
-  insOpen=!fx.ins;$('f_minor').checked=!!(r&&r.minor);cardReg=!!(r&&r.cardReg);$('f_cregDate').value=r&&r.cardRegDate||'';
+  insOpen=!fx.ins;$('f_minor').checked=!!(r&&r.minor);$('f_cxlSync').checked=!!(r&&r.cxlSync);cardReg=!!(r&&r.cardReg);$('f_cregDate').value=r&&r.cardRegDate||'';
   $('f_p2on').checked=!!(r&&r.phone2);$('p2Box').hidden=!$('f_p2on').checked;$('f_svc2').value=r&&r.phone2?to8(r.phone2):'';$('f_p2name').value=r&&r.phone2Name||'';
   document.querySelectorAll('[data-pw]').forEach(c=>c.checked=!!r&&r.phone2Who===c.dataset.pw);
   careOn={down:!!(r&&r.downDate),cxl:!!(r&&r.cxlDate)};cxlAuto=r?r.cxlSvc||'':'';
@@ -1316,7 +1326,7 @@ document.querySelectorAll('#form select').forEach(x=>x.addEventListener('change'
 $('add').onclick=()=>openForm(null);
 $('form').addEventListener('submit',async e=>{
   e.preventDefault();if(S.busy)return;
-  const v={};TXT.forEach(k=>v[k]=$('f_'+k).value.trim());CMB.forEach(k=>v[k]=combos[k].get());v.card=fx.card||'';v.minor=$('f_minor').checked?'예':'';v.cardReg=!cardNone(v.card)&&!!v.card&&cardReg;v.cardRegDate=v.cardReg?($('f_cregDate').value||ymd(new Date())):'';v.cardSel=fx.cardSel&&!cardNone(v.card)?fx.cardSel:null;
+  const v={};TXT.forEach(k=>v[k]=$('f_'+k).value.trim());CMB.forEach(k=>v[k]=combos[k].get());v.card=fx.card||'';v.minor=$('f_minor').checked?'예':'';v.cxlSync=$('f_cxlSync').checked&&careOn.down===true&&careOn.cxl===true;v.cardReg=!cardNone(v.card)&&!!v.card&&cardReg;v.cardRegDate=v.cardReg?($('f_cregDate').value||ymd(new Date())):'';v.cardSel=fx.cardSel&&!cardNone(v.card)?fx.cardSel:null;
   ['arpu','rb','subsidy'].forEach(k=>v[k]=v[k]?num(v[k]):'');
   v.dev=fx.dv?Object.assign({},fx.dv):null;v.device=devText(fx.dv);
   const sd=$('f_svc').value.replace(/\D/g,'');v.svc=sd?'010-'+(sd.length>4?sd.slice(0,4)+'-'+sd.slice(4):sd):'';
@@ -1411,7 +1421,7 @@ $('dEdit').onclick=()=>{const r=S.rows.find(x=>x.id===S.cur);if(r)openForm(r)};
 $('dCreg').onclick=async()=>{
   const r=S.rows.find(x=>x.id===S.cur);if(!r||S.busy)return;S.busy=true;
   const on=!r.cardReg,td=ymd(new Date()),up={cardReg:on,cardRegDate:on?td:''};let msg=on?'카드 등록 완료로 표시했어요':'카드 등록 완료를 취소했어요';
-  if(on&&r.downDate&&!r.downDone){up.downDate=addMonthsDays(td,D181);msg+='. 하향요금제 날짜를 '+shortDate(up.downDate)+'(등록일 +181일)로 맞췄어요'}
+  if(on&&r.downDate&&!r.downDone){up.downDate=addMonthsDays(td,D181);msg+='. 하향요금제 날짜를 '+shortDate(up.downDate)+'(등록일 +181일)로 맞췄어요';if(r.cxlSync&&r.cxlDate&&!r.cxlDone){up.cxlDate=up.downDate;msg+='. 부가해지도 같은 날로 바꿨어요'}}
   try{await putRec(r.id,Object.assign(strip(r),up));closeSheets();toast(msg)}
   catch(x){toast(errText(x))}finally{S.busy=false}
 };
@@ -1424,17 +1434,15 @@ $('dYes').onclick=async()=>{
 };
 
 /* ===== 설정 ===== */
-function drawAl(){$('alChips').innerHTML=AL.map(m=>'<button type="button" class="chip'+(m===alMin?' on':'')+'" data-al="'+m+'">'+m+'분</button>').join('')}
-$('alChips').onclick=e=>{const c=e.target.closest('[data-al]');if(!c)return;alMin=+c.dataset.al;lsSet('cm-autolock',alMin);drawAl();toast(alMin+'분 동안 쓰지 않으면 잠가요')};
+document.querySelectorAll('#sSheet h4.tt').forEach(h=>h.onclick=()=>{const t=$(h.dataset.tip);t.hidden=!t.hidden;h.classList.toggle('op',!t.hidden)});
 $('bCalAll').onclick=async()=>{
   const b=$('bCalAll');busyBtn(b,true,'보내는 중…');let n=0;
   try{await careBulk(S.rows);S.rows.forEach(r=>n+=careItems(r).filter(x=>!x.done).length);toast('케어 일정 '+n+'건을 캘린더에 맞췄어요')}
   catch(e){toast(errText(e))}finally{busyBtn(b,false)}
 };
-$('bSet').onclick=()=>{drawAl();
+$('bSet').onclick=()=>{document.querySelectorAll('#sSheet h4.tt').forEach(h=>{$(h.dataset.tip).hidden=true;h.classList.remove('op')});$('subPv').hidden=true;$('bSubGo').hidden=true;
   $('calInfo').textContent=calOn()?'고객케어예정일이 있는 고객을 저장하면 구글 캘린더 \'고객케어\'에 당일 오전 10시 알림 일정이 만들어져요. 아이폰 설정 > 캘린더 > 계정에 같은 구글 계정을 추가하면 아이폰 캘린더로 알림이 와요.':'구글 시트에 연결하면 켜져요. 그때부터 케어예정일 당일 오전 10시에 아이폰 캘린더로 알림이 와요.';
   $('calBox').hidden=!calOn();$('pErr').textContent='';
-  $('dashN').textContent=S.rows.filter(isDash).length;
   $('secMove').hidden=!DEV;$('lockBox').hidden=DEV;$('mvN').textContent=S.rows.length;
   $('connInfo').textContent=DEV?'수정 단계라 비밀번호 잠금 없이 열려요. 기록은 이 기기 브라우저에만 저장돼요. 기록 '+S.rows.length+'건':conn&&conn.mode==='local'?'지금은 테스트 모드예요. 기록이 이 기기 브라우저에만 암호화되어 저장돼요.':'구글 시트에는 암호화된 값만 저장돼요. 기록 '+S.rows.length+'건';
   openSheet('sSheet')};
@@ -1460,10 +1468,19 @@ function csvText(){
   const lines=[head.map(cell).join(',')].concat(S.rows.slice().sort((a,b)=>(a.openDate||'').localeCompare(b.openDate||'')).map(r=>FIELDS.map(([k,t,f])=>cell(has(r[k])?(f?f(r[k],r):r[k]):'')).join(',')));
   return lines.join('\r\n');
 }
-const isDash=r=>/^[\s\-－—–_]+$/.test(String(r.card||''));
-$('bDash').onclick=async()=>{
-  const list=S.rows.filter(isDash);if(!list.length){toast("'-'로 적힌 제휴카드가 없어요");return}if(S.busy)return;S.busy=true;const b=$('bDash');busyBtn(b,true,'바꾸는 중…');
-  try{await putMany(list.map(r=>({id:r.id,v:Object.assign(strip(r),{card:CARD_NONE,cardReg:false,cardSel:null})})));render();$('dashN').textContent=0;toast(list.length+'건을 선택안함으로 바꿨어요')}
+/* 임시: 만 원 단위로 들어간 지원금 고치기 */
+const subFix=v=>{const n=num(v);if(!n||n>=1000)return 0;return n<100?n*10000:n*1000};
+let subList=[];
+$('bSubFind').onclick=()=>{
+  subList=S.rows.filter(r=>subFix(r.subsidy)).sort((a,b)=>(a.openDate||'').localeCompare(b.openDate||''));
+  const pv=$('subPv');pv.hidden=false;
+  if(!subList.length){pv.innerHTML='고칠 지원금이 없어요.';$('bSubGo').hidden=true;return}
+  pv.innerHTML='<b>'+subList.length+'건</b>을 이렇게 바꿔요<br>'+subList.map(r=>esc(shortDate(r.openDate||'')+' '+r.name+' · '+won(num(r.subsidy))+'원 → '+won(subFix(r.subsidy))+'원')).join('<br>')+'<br><span style="color:var(--sub)">100~999는 소수점이 빠진 걸로 봐요 (205 → 205,000원)</span>';
+  $('bSubGo').hidden=false;$('bSubGo').textContent=subList.length+'건 바꾸기';
+};
+$('bSubGo').onclick=async()=>{
+  if(!subList.length||S.busy)return;S.busy=true;const b=$('bSubGo');busyBtn(b,true,'바꾸는 중…');
+  try{await putMany(subList.map(r=>({id:r.id,v:Object.assign(strip(r),{subsidy:subFix(r.subsidy)})})));render();toast(subList.length+'건의 지원금을 고쳤어요');subList=[];$('subPv').hidden=true;b.hidden=true}
   catch(e){render();toast(errText(e))}finally{S.busy=false;busyBtn(b,false)}
 };
 $('bMove').onclick=async()=>{if(!S.rows.length){toast('옮길 기록이 없어요');return}const t=JSON.stringify({cmMove:1,rows:S.rows.map(strip)});try{await navigator.clipboard.writeText(t);toast(S.rows.length+'건을 복사했어요. 깃허브 쪽에 붙여넣으세요')}catch(e){toast('복사가 막혀 있어요')}};
@@ -1565,7 +1582,8 @@ function convert(text,year,pastDone){
     const bd=String(g(r,'birth')).replace(/\D/g,'');if(bd)v.birth=bd.length===8?bd.slice(2):bd.padStart(6,'0').slice(-6);
     v.minor=isMinor(v.birth,open)?'예':'';
     const ct=g(r,'contract');v.contract=/^공/.test(ct)?'공시지원금':/^선/.test(ct)?'선택약정':ct;
-    ['arpu','rb','subsidy'].forEach(k=>{const n=num(g(r,k));v[k]=n||''});
+    ['arpu','rb'].forEach(k=>{const n=num(g(r,k));v[k]=n||''});
+    {const t=String(g(r,'subsidy')).replace(/[^\d.]/g,''),f=parseFloat(t);v.subsidy=f?(f<1000?Math.round(f*10000):Math.round(f)):''}
     const md=pModel(g(r,'model'));v.dev=md?md.dev:null;v.device=devText(v.dev);
     const pl=pPlan(g(r,'plan'));v.plan=pl?pl.name:'';v.planPrice=pl?planPrice(pl.name):0;
     const subs=[pl&&pl.sub,subName(g(r,'sub'))].filter(Boolean);v.sub=[...new Set(subs)].join(', ');v.subSel=null;
