@@ -39,8 +39,11 @@ body.shield #app{filter:blur(18px)}
 .lk .ic svg{width:28px;height:28px}
 .lk p.m{color:var(--sub);font-size:14px;text-align:center;margin:0 0 18px;line-height:1.55}
 .pw{position:relative;margin-bottom:10px}
-.pw .inp{padding-right:52px}
-.eye{position:absolute;right:4px;top:50%;transform:translateY(-50%);border:none;background:transparent;width:44px;height:44px;color:var(--sub);font-size:13px;font-weight:600}
+.pw .inp{padding:8px 44px;text-align:center;letter-spacing:.06em}
+.lk .pw{max-width:280px;margin-left:auto;margin-right:auto}.lk .pw .inp{height:44px;min-height:44px;font-size:16px}
+.lk .pw .inp[type=password]{letter-spacing:.18em}
+.lk .lbl{max-width:280px;margin-left:auto;margin-right:auto}.lk .rules,.lk .warnbox,.lk .acts{max-width:280px;margin-left:auto;margin-right:auto}
+.eye{position:absolute;right:2px;top:50%;transform:translateY(-50%);border:none;background:transparent;width:40px;height:40px;color:var(--sub);display:flex;align-items:center;justify-content:center;padding:0}.eye svg{width:20px;height:20px}
 .rules{list-style:none;padding:0;margin:4px 0 12px;font-size:13px;display:grid;grid-template-columns:1fr 1fr;gap:4px 10px}
 .rules li{color:var(--sub)}.rules li:before{content:'○ '}
 .rules li.ok{color:var(--ok);font-weight:600}.rules li.ok:before{content:'● '}
@@ -370,13 +373,13 @@ input[type=date].inp::-webkit-calendar-picker-indicator{margin-left:auto}
     <!-- 처음 비밀번호 만들기 -->
     <form id="vSetup" hidden novalidate>
       <div class="lbl">새 비밀번호</div>
-      <div class="pw"><input class="inp" id="sPw" type="password" autocomplete="new-password" autocapitalize="off" spellcheck="false"><button type="button" class="eye" data-eye="sPw">보기</button></div>
+      <div class="pw"><input class="inp" id="sPw" type="password" autocomplete="new-password" autocapitalize="off" spellcheck="false"><button type="button" class="eye" data-eye="sPw" aria-label="비밀번호 보기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
       <ul class="rules" id="sRules">
         <li data-r="len">10자 이상</li><li data-r="abc">영문 포함</li>
         <li data-r="num">숫자 포함</li><li data-r="sym">특수문자 포함</li>
       </ul>
       <div class="lbl">비밀번호 확인</div>
-      <div class="pw"><input class="inp" id="sPw2" type="password" autocomplete="new-password" autocapitalize="off" spellcheck="false"><button type="button" class="eye" data-eye="sPw2">보기</button></div>
+      <div class="pw"><input class="inp" id="sPw2" type="password" autocomplete="new-password" autocapitalize="off" spellcheck="false"><button type="button" class="eye" data-eye="sPw2" aria-label="비밀번호 보기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
       <div class="warnbox">이 비밀번호로 고객 정보를 암호화해요. <b>잊어버리면 누구도 데이터를 복구할 수 없어요.</b> 안전한 곳에 따로 적어 두세요.</div>
       <p class="err" id="sErr"></p>
       <div class="acts"><button class="btn p" type="submit" id="sGo">비밀번호 만들고 시작</button></div>
@@ -385,7 +388,7 @@ input[type=date].inp::-webkit-calendar-picker-indicator{margin-left:auto}
     <!-- 잠금 해제 -->
     <form id="vUnlock" hidden novalidate>
       <input type="text" name="username" value="고객관리" autocomplete="username" hidden>
-      <div class="pw"><input class="inp" id="uPw" type="password" autocomplete="current-password" autocapitalize="off" spellcheck="false" placeholder="비밀번호"><button type="button" class="eye" data-eye="uPw">보기</button></div>
+      <div class="pw"><input class="inp" id="uPw" type="password" autocomplete="current-password" autocapitalize="off" spellcheck="false" placeholder="비밀번호"><button type="button" class="eye" data-eye="uPw" aria-label="비밀번호 보기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
       <p class="err" id="uErr"></p>
       <div class="acts" style="margin-top:8px"><button class="btn p" type="submit" id="uGo">잠금 해제</button></div>
     </form>
@@ -872,7 +875,8 @@ $('vConn').addEventListener('submit',async e=>{
   finally{$('cGo').disabled=false}
 });
 $('cLocal').onclick=()=>{conn={mode:'local'};lsSet('cm-conn',conn);boot()};
-document.querySelectorAll('[data-eye]').forEach(b=>b.onclick=()=>{const i=$(b.dataset.eye);i.type=i.type==='password'?'text':'password';b.textContent=i.type==='password'?'보기':'숨김'});
+const EYE_ON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',EYE_OFF='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 5.1A10 10 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.6 6.6A17 17 0 0 0 2 12s3.6 7 10 7a9.7 9.7 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
+document.querySelectorAll('[data-eye]').forEach(b=>b.onclick=()=>{const i=$(b.dataset.eye),show=i.type==='password';i.type=show?'text':'password';b.innerHTML=show?EYE_OFF:EYE_ON;b.setAttribute('aria-label',show?'비밀번호 숨기기':'비밀번호 보기')});
 
 const pwRules=p=>({len:p.length>=10,abc:/[A-Za-z]/.test(p),num:/\d/.test(p),sym:/[^A-Za-z0-9\s]/.test(p)});
 const pwOk=p=>Object.values(pwRules(p)).every(Boolean)&&!/\s/.test(p);
