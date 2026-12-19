@@ -425,7 +425,7 @@ input[type=date].inp::-webkit-calendar-picker-indicator{margin-left:auto}
       </div>
       <div class="two" data-row>
         <div data-s="4"><div class="lbl"><span>서비스번호</span><label class="ck"><input type="checkbox" id="f_p2on">연락가능번호</label></div><div class="phw"><span class="pre">010-</span><input class="inp" id="f_svc" type="tel" inputmode="numeric" autocomplete="off" placeholder="0000-0000" maxlength="9"></div></div>
-        <div data-s="5"><div class="lbl">생년월일</div><input class="inp" id="f_birth" inputmode="numeric" autocomplete="off" placeholder="YYMMDD" maxlength="6"></div>
+        <div data-s="5"><div class="lbl"><span>생년월일</span><label class="ck"><input type="checkbox" id="f_minor">미성년자</label></div><input class="inp" id="f_birth" inputmode="numeric" autocomplete="off" placeholder="YYMMDD" maxlength="6"></div>
       </div>
       <div class="two" id="p2Box" data-s="4" hidden>
         <div><div class="lbl"><span>연락가능번호</span><span class="cks"><label class="ck"><input type="checkbox" data-pw="모">모</label><label class="ck"><input type="checkbox" data-pw="부">부</label></span></div><div class="phw"><span class="pre">010-</span><input class="inp" id="f_svc2" type="tel" inputmode="numeric" autocomplete="off" placeholder="0000-0000" maxlength="9"></div></div>
@@ -921,6 +921,7 @@ function careBadge(r,it){
 }
 function card(r,it){
   const tags=[];
+  if(r.minor)tags.push(['미성년','r']);
   if(r.arpu)tags.push(['ARPU '+won(r.arpu),'p']);
   if(r.rb)tags.push(['RB '+won(r.rb),'p']);
   if(r.subsidy)tags.push(['지원금 '+won(r.subsidy),'']);
@@ -1045,7 +1046,12 @@ $('f_p2on').addEventListener('change',()=>{$('p2Box').hidden=!$('f_p2on').checke
 document.querySelectorAll('[data-pw]').forEach(c=>c.addEventListener('change',()=>{if(c.checked)document.querySelectorAll('[data-pw]').forEach(o=>{if(o!==c)o.checked=false})}));
 const to8=v=>{const d=String(v||'').replace(/\D/g,'').replace(/^010/,'').slice(0,8);return d.length>4?d.slice(0,4)+'-'+d.slice(4):d};
 $('f_svc').addEventListener('input',e=>{const d=e.target.value.replace(/\D/g,'').slice(0,8);e.target.value=d.length>4?d.slice(0,4)+'-'+d.slice(4):d});
-$('f_birth').addEventListener('input',e=>{e.target.value=e.target.value.replace(/\D/g,'').slice(0,6)});
+/* 만 19세 미만이면 미성년자 자동 체크 (개통일 기준, 직접 바꿀 수 있음) */
+function ageAt(b6,on){if(!/^\d{6}$/.test(b6||''))return null;const t=on?new Date(on):new Date(),yy=+b6.slice(0,2),y=(yy<=t.getFullYear()%100?2000:1900)+yy,m=+b6.slice(2,4),d=+b6.slice(4,6);if(m<1||m>12||d<1||d>31)return null;let a=t.getFullYear()-y;if(t.getMonth()+1<m||(t.getMonth()+1===m&&t.getDate()<d))a--;return a}
+const isMinor=(b6,on)=>{const a=ageAt(b6,on);return a!=null&&a<19};
+function autoMinor(){const b=$('f_birth').value;if(b.length===6&&ageAt(b,$('f_openDate').value)!=null)$('f_minor').checked=isMinor(b,$('f_openDate').value)}
+$('f_birth').addEventListener('input',e=>{e.target.value=e.target.value.replace(/\D/g,'').slice(0,6);autoMinor()});
+$('f_openDate').addEventListener('change',autoMinor);
 const fitMemo=()=>{const m=$('f_memo');m.style.height='auto';m.style.height=m.scrollHeight+2+'px'};
 $('f_memo').addEventListener('input',fitMemo);
 
@@ -1255,7 +1261,7 @@ function openForm(r,solo){
       plan:r&&r.plan?{name:r.plan,price:r.planPrice||planPrice(r.plan)}:null,
       sub:r&&r.sub?Object.assign({text:r.sub},r.subSel||{pi:null}):null,
       ins:r&&r.ins?{n:r.ins,p:r.insPrice||0}:null};
-  insOpen=!fx.ins;cardReg=!!(r&&r.cardReg);$('f_cregDate').value=r&&r.cardRegDate||'';
+  insOpen=!fx.ins;$('f_minor').checked=!!(r&&r.minor);cardReg=!!(r&&r.cardReg);$('f_cregDate').value=r&&r.cardRegDate||'';
   $('f_p2on').checked=!!(r&&r.phone2);$('p2Box').hidden=!$('f_p2on').checked;$('f_svc2').value=r&&r.phone2?to8(r.phone2):'';$('f_p2name').value=r&&r.phone2Name||'';
   document.querySelectorAll('[data-pw]').forEach(c=>c.checked=!!r&&r.phone2Who===c.dataset.pw);
   careOn={down:!!(r&&r.downDate),cxl:!!(r&&r.cxlDate)};cxlAuto=r?r.cxlSvc||'':'';
@@ -1310,7 +1316,7 @@ document.querySelectorAll('#form select').forEach(x=>x.addEventListener('change'
 $('add').onclick=()=>openForm(null);
 $('form').addEventListener('submit',async e=>{
   e.preventDefault();if(S.busy)return;
-  const v={};TXT.forEach(k=>v[k]=$('f_'+k).value.trim());CMB.forEach(k=>v[k]=combos[k].get());v.card=fx.card||'';v.cardReg=!cardNone(v.card)&&!!v.card&&cardReg;v.cardRegDate=v.cardReg?($('f_cregDate').value||ymd(new Date())):'';v.cardSel=fx.cardSel&&!cardNone(v.card)?fx.cardSel:null;
+  const v={};TXT.forEach(k=>v[k]=$('f_'+k).value.trim());CMB.forEach(k=>v[k]=combos[k].get());v.card=fx.card||'';v.minor=$('f_minor').checked?'예':'';v.cardReg=!cardNone(v.card)&&!!v.card&&cardReg;v.cardRegDate=v.cardReg?($('f_cregDate').value||ymd(new Date())):'';v.cardSel=fx.cardSel&&!cardNone(v.card)?fx.cardSel:null;
   ['arpu','rb','subsidy'].forEach(k=>v[k]=v[k]?num(v[k]):'');
   v.dev=fx.dv?Object.assign({},fx.dv):null;v.device=devText(fx.dv);
   const sd=$('f_svc').value.replace(/\D/g,'');v.svc=sd?'010-'+(sd.length>4?sd.slice(0,4)+'-'+sd.slice(4):sd):'';
@@ -1380,15 +1386,15 @@ function norm(r){
 }
 
 /* ===== 상세 ===== */
-const FIELDS=[['openDate','개통일',fmtDate],['openType','개통유형'],['name','고객명'],['svc','서비스번호'],['phone2','연락가능번호',(v,r)=>v+(r.phone2Who||r.phone2Name?' ('+[r.phone2Who,r.phone2Name].filter(Boolean).join(' ')+')':'')],['birth','생년월일'],['device','개통기기'],['contract','약정'],['plan','요금제'],['arpu','ARPU',v=>won(v)+'원'],['rb','RB',v=>won(v)+'원'],['sub','구독'],['ins','보험'],['card','제휴카드',(v,r)=>v+(r.cardSel&&r.cardSel.total?' (총 '+manwon(r.cardSel.total)+' 할인)':'')+(cardNone(v)?'':(r.cardReg?' · 카드 등록 완료'+(r.cardRegDate?' ('+shortDate(r.cardRegDate)+')':''):' · 카드 미등록 (기한 '+shortDate(cardDue(r))+')'))],['downDate','하향요금제 예정',(v,r)=>fmtDate(v)+(r.downPlan?' → '+r.downPlan:'')+(r.downDone?' · 완료':'')],['cxlDate','부가해지 예정',(v,r)=>fmtDate(v)+(r.cxlSvc?' · '+r.cxlSvc:'')+(r.cxlDone?' · 완료':'')],['subsidy','지원금',v=>won(v)+'원'],['pay','결제'],['prevDev','개통 전 기기'],['memo','비고']];
+const FIELDS=[['openDate','개통일',fmtDate],['openType','개통유형'],['name','고객명'],['svc','서비스번호'],['phone2','연락가능번호',(v,r)=>v+(r.phone2Who||r.phone2Name?' ('+[r.phone2Who,r.phone2Name].filter(Boolean).join(' ')+')':'')],['birth','생년월일'],['minor','미성년자'],['device','개통기기'],['contract','약정'],['plan','요금제'],['arpu','ARPU',v=>won(v)+'원'],['rb','RB',v=>won(v)+'원'],['sub','구독'],['ins','보험'],['card','제휴카드',(v,r)=>v+(r.cardSel&&r.cardSel.total?' (총 '+manwon(r.cardSel.total)+' 할인)':'')+(cardNone(v)?'':(r.cardReg?' · 카드 등록 완료'+(r.cardRegDate?' ('+shortDate(r.cardRegDate)+')':''):' · 카드 미등록 (기한 '+shortDate(cardDue(r))+')'))],['downDate','하향요금제 예정',(v,r)=>fmtDate(v)+(r.downPlan?' → '+r.downPlan:'')+(r.downDone?' · 완료':'')],['cxlDate','부가해지 예정',(v,r)=>fmtDate(v)+(r.cxlSvc?' · '+r.cxlSvc:'')+(r.cxlDone?' · 완료':'')],['subsidy','지원금',v=>won(v)+'원'],['pay','결제'],['prevDev','개통 전 기기'],['memo','비고']];
 const has=v=>Array.isArray(v)?v.length>0:v!==''&&v!=null;
-const ED={openDate:1,openType:2,name:3,svc:4,phone2:4,birth:5,device:6,subsidy:7,pay:7,contract:8,plan:9,sub:9,arpu:10,rb:10,ins:11,card:12,downDate:13,cxlDate:13,memo:14};
+const ED={openDate:1,openType:2,name:3,svc:4,phone2:4,birth:5,minor:5,device:6,subsidy:7,pay:7,contract:8,plan:9,sub:9,arpu:10,rb:10,ins:11,card:12,downDate:13,cxlDate:13,memo:14};
 $('dBody').addEventListener('click',e=>{if(e.target.closest('a'))return;const row=e.target.closest('[data-ed]');if(!row)return;const r=S.rows.find(x=>x.id===S.cur);if(r)openForm(r,+row.dataset.ed)});
 function openDetail(id){
   const r=S.rows.find(x=>x.id===id);if(!r)return;S.cur=id;
   $('dTitle').textContent=r.name+' 고객';
   const tl=v=>{const d=String(v||'').replace(/\D/g,'');return d?'<span class="tl"><a href="tel:'+d+'">전화</a><a href="sms:'+d+'">문자</a></span>':''};
-  $('dBody').innerHTML=FIELDS.filter(([k])=>ED[k]&&(k!=='phone2'||true)||has(r[k])).map(([k,t,f])=>{const hv=has(r[k]);
+  $('dBody').innerHTML=FIELDS.filter(([k])=>ED[k]&&k!=='minor'||has(r[k])).map(([k,t,f])=>{const hv=has(r[k]);
     return '<div class="dr"'+(ED[k]?' data-ed="'+ED[k]+'"':'')+'><span>'+t+'</span><b>'+(hv?esc(f?f(r[k],r):r[k]):'<i class="emp">+ 입력</i>')+(hv&&(k==='svc'||k==='phone2')?tl(r[k]):'')+'</b>'+(ED[k]?'<i class="ed">›</i>':'')+'</div>'}).join('');
   $('dCareBox').hidden=!r.downDate&&!r.cxlDate;
   [['dDown','downDate','downDone','하향요금제'],['dCxl','cxlDate','cxlDone','부가해지']].forEach(([b,dk,ok,l])=>{$(b).hidden=!r[dk];$(b).textContent=r[ok]?l+' 완료 취소':'✓ '+l+' 완료';$(b).className='btn '+(r[ok]?'n':'g')});
@@ -1557,6 +1563,7 @@ function convert(text,year,pastDone){
     if(!name||!open||/^(고객명|합계|소계)$/.test(name))continue;
     const v={openDate:open,openType:'',name,svc:pSvc(g(r,'svc')),birth:'',contract:'',arpu:'',rb:'',subsidy:'',pay:'',memo:g(r,'memo')};
     const bd=String(g(r,'birth')).replace(/\D/g,'');if(bd)v.birth=bd.length===8?bd.slice(2):bd.padStart(6,'0').slice(-6);
+    v.minor=isMinor(v.birth,open)?'예':'';
     const ct=g(r,'contract');v.contract=/^공/.test(ct)?'공시지원금':/^선/.test(ct)?'선택약정':ct;
     ['arpu','rb','subsidy'].forEach(k=>{const n=num(g(r,k));v[k]=n||''});
     const md=pModel(g(r,'model'));v.dev=md?md.dev:null;v.device=devText(v.dev);
