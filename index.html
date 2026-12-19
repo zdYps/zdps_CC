@@ -769,7 +769,7 @@ const ub64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 const ITER=310000;
 /* 비밀번호로 잠근 Apps Script 주소. 비어 있으면 처음 열 때 주소를 직접 입력해요.
    설정 > 연결 주소 잠그기 에서 만든 글자 묶음을 여기에 넣어요. */
-const CONN_LOCK='';
+const CONN_LOCK='v1.HUsdVzHFr4SvUaCE.QGgiNu1UYIgUo8rOZiAIbpbN8YQc+qm8VwI1vxiB9/TE/I+7p/VSPqmx0spr9gR+p/PmAa87/pDQyCwiD6804SF4Or1UA3nAli8fLMKXc1qyASvE8lSW4aDiZ5hFBDrRyETw08qbLxunXPFaX6VH1NrBIGHcq2sFvIh8Bp49Uv8kgA==';
 async function lockKey(pw){const base=await crypto.subtle.importKey('raw',te.encode(pw),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:te.encode('cm-conn-lock-v1'),iterations:ITER},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
 async function lockUrl(pw,url){const k=await lockKey(pw),iv=crypto.getRandomValues(new Uint8Array(12)),ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:te.encode('conn')},k,te.encode(url)));return 'v1.'+b64(iv)+'.'+b64(ct)}
 async function unlockUrl(pw,blob){const[v,iv,ct]=String(blob).split('.');if(v!=='v1')throw new Error('fmt');const k=await lockKey(pw);return td.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:ub64(iv),additionalData:te.encode('conn')},k,ub64(ct)))}
