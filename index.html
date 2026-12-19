@@ -90,7 +90,7 @@ body.shield #app{filter:blur(18px)}
 .tab[data-t="list"]{flex:3.4}.tab[data-t="care"],.tab[data-t="card"],.tab[data-t="wired"]{flex:2.2;font-size:12.5px;letter-spacing:-.3px}
 .tab[data-t="care"] small,.tab[data-t="card"] small,.tab[data-t="wired"] small{margin-left:2px}
 .hist{margin:4px 0 12px}.hist h4{font-size:14px;margin:0 0 6px;color:var(--sub)}.hist button{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:9px 12px;margin-bottom:6px;font-size:13.5px;line-height:1.45}.hist button small{color:var(--sub);font-size:12px}
-.wf .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.wf .lbl{margin-top:10px}
+.wf .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.lsub{font-weight:500;font-size:11.5px;color:var(--sub)}.chip .pp{font-size:11.5px;opacity:.7;margin-left:3px}.chip.red.on{background:#fde8ec;border-color:#e5173f;color:#e5173f}.wf .lbl{margin-top:10px}
 .srch{width:100%;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:11px 12px;font-size:16px;outline:none;margin-bottom:10px}
 .srch:focus{border-color:var(--pri)}
 .srow{display:flex;gap:8px;margin-bottom:10px}.srow .srch{margin-bottom:0;flex:1;min-width:0}
@@ -622,11 +622,15 @@ input[type=date].inp::-webkit-calendar-picker-indicator{margin-left:auto}
     <form id="wForm" class="wf" novalidate>
       <div class="two"><div><div class="lbl">청약일 <em>*</em></div><input class="inp" id="w_date" type="date"></div><div><div class="lbl">고객명 <em>*</em></div><input class="inp" id="w_name" autocomplete="off" placeholder="홍길동"></div></div>
       <div class="two"><div><div class="lbl">연락처</div><div class="phw"><span class="pre">010-</span><input class="inp" id="w_phone" type="tel" inputmode="numeric" autocomplete="off" placeholder="0000-0000" maxlength="9"></div></div><div><div class="lbl">서비스번호</div><input class="inp" id="w_wsvc" inputmode="numeric" autocomplete="off" placeholder="유선 서비스번호"></div></div>
-      <div class="two"><div><div class="lbl">청약 종류</div><input class="inp" id="w_kind" list="wKinds" autocomplete="off" placeholder="단품·번들·동판"></div><div><div class="lbl">설치현황</div><input class="inp" id="w_status" list="wStats" autocomplete="off" placeholder="대기·설치완료"></div></div>
-      <div class="two"><div><div class="lbl">RB</div><div class="won"><input class="inp" id="w_rb" inputmode="numeric" autocomplete="off" placeholder="0" data-money></div></div><div><div class="lbl">Point</div><div class="won"><input class="inp" id="w_point" inputmode="numeric" autocomplete="off" placeholder="0" data-money></div></div></div>
-      <div class="lbl">유선요금제</div><input class="inp" id="w_plan" autocomplete="off" placeholder="예: 기가라이트 + 와이파이 / B tv 이코노미">
+      <div class="lbl">초고속 (인터넷)</div><div class="chips" id="wcNet"></div>
+      <div class="lbl">번들 IPTV <span class="lsub">· 인터넷과 같은 등급이 자동 선택돼요</span></div><div class="chips" id="wcTv"></div>
+      <div class="lbl">동판 초고속 <span class="lsub">· 추가 합산</span></div><div class="chips" id="wcDong"></div>
+      <div class="lbl">부가 <span class="lsub">· 해당 시 선택</span></div><div class="chips" id="wcAdd"></div>
+      <div class="two"><div><div class="lbl">Point <span class="lsub">· 자동 계산</span></div><input class="inp" id="w_point" inputmode="decimal" autocomplete="off" placeholder="0" style="text-align:center;font-weight:700"></div><div><div class="lbl">RB</div><div class="won"><input class="inp" id="w_rb" inputmode="numeric" autocomplete="off" placeholder="0" data-money></div></div></div>
+      <div class="two"><div><div class="lbl">청약 종류</div><input class="inp" id="w_kind" list="wKinds" autocomplete="off" placeholder="단품·번들·동판" style="text-align:center"></div><div><div class="lbl">설치현황</div><input class="inp" id="w_status" list="wStats" autocomplete="off" placeholder="대기·설치완료" style="text-align:center"></div></div>
+      <div class="lbl">설치완료일 <span class="lsub">· 날짜를 넣으면 설치현황이 설치완료로 바뀌어요</span></div><input class="inp" id="w_instDate" type="date">
+      <div class="lbl">유선요금제 <span class="lsub">· 고르면 자동 입력, 직접 수정 가능</span></div><input class="inp" id="w_plan" autocomplete="off" placeholder="예: 초고속 기가 + 번들 IPTV 기가">
       <div class="lbl">지원현황</div><input class="inp" id="w_support" autocomplete="off" placeholder="예: 20만 페이백 3/31 지급 예정">
-      <div class="lbl">비고</div><textarea class="inp" id="w_memo" rows="2" placeholder="메모"></textarea>
       <datalist id="wKinds"><option>단품</option><option>번들</option><option>동판</option></datalist>
       <datalist id="wStats"><option>대기</option><option>설치완료</option><option>취소</option></datalist>
       <p class="err" id="wErr" hidden></p>
@@ -1028,7 +1032,7 @@ function render(){
   $('sRb').textContent=won(mr.reduce((s,r)=>s+num(r.rb),0));
   const wm=S.wired.filter(w=>S.all||(w.date||'').slice(0,7)===S.month);
   $('tWired').textContent=wm.length||'';$('add').textContent=S.tab==='wired'?'＋ 유선 등록':'＋ 고객 등록';
-  if(S.tab==='wired'){$('lCnt').textContent='청약';$('lArpu').textContent='Point 합계';$('lRb').textContent='유선 RB 합계';$('sCnt').textContent=wm.length;$('sArpu').textContent=won(wm.reduce((a,w)=>a+num(w.point),0));$('sRb').textContent=won(wm.reduce((a,w)=>a+num(w.rb),0))}
+  if(S.tab==='wired'){$('lCnt').textContent='청약';$('lArpu').textContent='Point 합계';$('lRb').textContent='유선 RB 합계';$('sCnt').textContent=wm.length;$('sArpu').textContent=fmtP(wm.reduce((a,w)=>a+pf(w.point),0));$('sRb').textContent=won(wm.reduce((a,w)=>a+num(w.rb),0))}
   else{$('lCnt').textContent='개통';$('lArpu').textContent='ARPU 평균';$('lRb').textContent='RB 합계'}
   const cl=careList(),cp=S.rows.filter(r=>cardPending(r)&&r.openDate).sort((a,b)=>cardDue(a).localeCompare(cardDue(b))),uCare=cl.filter(x=>diff(x.date)<=0).length,uCard=cp.filter(r=>diff(cardDue(r))<=3).length,urgent=uCare+uCard;S.alertTab=uCare?'care':'card';
   $('tList').textContent=mr.length||'';$('tCare').textContent=cl.length||'';$('tCardT').textContent=cp.length||'';
@@ -1482,24 +1486,54 @@ function norm(r){
 
 /* ===== 유선 ===== */
 function wCard(w){
-  const tags=[];if(w.archived)tags.push(['보관','']);if(w.rb)tags.push(['RB '+won(w.rb),'p']);if(w.point)tags.push(['Point '+won(w.point),'']);if(w.status)tags.push([w.status,/완료/.test(w.status)?'':'y']);
+  const tags=[];if(w.archived)tags.push(['보관','']);if(w.rb)tags.push(['RB '+won(w.rb),'p']);if(w.point)tags.push(['Point '+fmtP(w.point),'']);if(w.status||w.instDate)tags.push([(w.status||'설치완료')+(w.instDate?' '+shortDate(w.instDate):''),/완료/.test(w.status||'완료')?'':'y']);
   const ws=S.rows.filter(r=>(r.openDate||'').slice(0,7)===(w.date||'').slice(0,7)),dong=ws.some(r=>isDong(r,[w]));if(dong)tags.push(['동판','p']);
   return '<button class="it" data-wid="'+esc(w.id)+'"><div class="r1"><b>'+esc(w.name)+'</b><span class="ph">'+esc(w.phone?fmtPhone(w.phone):(w.wsvc||''))+'</span></div><div class="r2">'+esc([w.date?shortDate(w.date)+' 청약':'',w.kind,w.plan].filter(Boolean).join(' · ')||'—')+'</div>'+(tags.length?'<div class="tags">'+tags.map(([t,c])=>'<span class="tg '+c+'">'+esc(t)+'</span>').join('')+'</div>':'')+'</button>';
 }
 $('list').addEventListener('click',e=>{const b=e.target.closest('[data-wid]');if(!b)return;e.stopPropagation();const w=S.wired.find(x=>x.id===b.dataset.wid);if(w)openWired(w)},true);
-const WF=['date','name','phone','wsvc','kind','rb','point','plan','status','support','memo'];
+const WF=['date','name','phone','wsvc','kind','rb','point','plan','status','instDate','support'];
+/* 유선 실적산정 포인트 (일마감보고서와 같은 표) */
+const WPT={net:[['광랜',0.5],['라이트',1.3],['기가',2.5]],tv:[['광랜',0.5],['라이트',1.3],['기가',2.5]],dong:[['MNP',0.7],['010',0.7],['기변',0.7]]},WMAX=0.2,WADD=[['동시다셋탑',0.7],['안심부가 Wings',0.5]];
+const fmtP=n=>{n=Math.round((+n||0)*10)/10;return String(n)};
+const pf=v=>{const f=parseFloat(String(v??'').replace(/[^\d.]/g,''));return isFinite(f)?f:0};
+let WS={wo:'',wt:'',wmax:false,wd:'',wadd:[]},wAuto={p:'',plan:'',kind:''};
+const tierP=(l,t)=>{const o=WPT[l].find(x=>x[0]===t);return o?o[1]:0};
+function wCalc(){let p=0;if(WS.wo)p+=tierP('net',WS.wo);if(WS.wd)p+=tierP('dong',WS.wd);if(WS.wt){p+=tierP('tv',WS.wt);if(WS.wmax)p+=WMAX}WADD.forEach(a=>{if(WS.wadd.includes(a[0]))p+=a[1]});return Math.round(p*10)/10}
+function wNameOf(){const n=[];if(WS.wo)n.push('초고속 '+WS.wo);if(WS.wt)n.push('번들 IPTV '+WS.wt+(WS.wmax?' MAX':''));if(WS.wd)n.push('동판 '+WS.wd);return n.concat(WS.wadd).join(' + ')}
+const wKindOf=()=>WS.wd?'동판':WS.wt?'번들':WS.wo?'단품':'';
+function drawWS(){
+  if(!WS.wo){WS.wt='';WS.wmax=false}else if(WS.wt)WS.wt=WS.wo;
+  const ch=(a,v,on,l,pt)=>'<button type="button" class="chip'+(on?' on':'')+'" '+a+'="'+v+'">'+esc(l)+' <span class="pp">'+pt+'</span></button>';
+  $('wcNet').innerHTML=WPT.net.map(o=>ch('data-wo',o[0],WS.wo===o[0],o[0],o[1]+'P')).join('');
+  $('wcTv').innerHTML=WS.wo?ch('data-wt','1',!!WS.wt,WS.wt?'번들 IPTV '+WS.wt:'번들 IPTV 추가','+'+tierP('tv',WS.wo)+'P')+(WS.wt?ch('data-wm','1',WS.wmax,'MAX','+'+WMAX+'P'):''):'<span class="lsub">초고속 등급을 먼저 골라 주세요</span>';
+  $('wcDong').innerHTML=WPT.dong.map(o=>ch('data-wd',o[0],WS.wd===o[0],o[0],'+'+o[1]+'P')).join('');
+  $('wcAdd').innerHTML=WADD.map(a=>ch('data-wa',a[0],WS.wadd.includes(a[0]),a[0],'+'+a[1]+'P')).join('');
+}
+function wApply(){
+  const p=fmtP(wCalc()),pl=wNameOf(),k=wKindOf();
+  if(!$('w_point').value||$('w_point').value===wAuto.p)$('w_point').value=p==='0'?'':p;
+  if(!$('w_plan').value||$('w_plan').value===wAuto.plan)$('w_plan').value=pl;
+  if(!$('w_kind').value||$('w_kind').value===wAuto.kind)$('w_kind').value=k;
+  wAuto={p:p==='0'?'':p,plan:pl,kind:k};
+}
+$('wForm').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const d=b.dataset;
+  if(d.wo!=null)WS.wo=WS.wo===d.wo?'':d.wo;else if(d.wt!=null)WS.wt=WS.wt?'':WS.wo;else if(d.wm!=null)WS.wmax=!WS.wmax;else if(d.wd!=null)WS.wd=WS.wd===d.wd?'':d.wd;else if(d.wa!=null){const i=WS.wadd.indexOf(d.wa);i>=0?WS.wadd.splice(i,1):WS.wadd.push(d.wa)}else return;
+  drawWS();wApply()});
+$('w_instDate').addEventListener('change',()=>{const v=$('w_instDate').value,st=$('w_status');if(v&&(!st.value||/대기/.test(st.value)))st.value='설치완료';else if(!v&&st.value==='설치완료')st.value='대기'});
+$('w_point').addEventListener('input',e=>{e.target.value=e.target.value.replace(/[^\d.]/g,'').replace(/(\..*)\./g,'$1')});
 function openWired(w){
   S.wedit=w?w.id:null;$('wErr').hidden=true;$('wTitle').textContent=w?'유선 고객':'유선 등록';
   WF.forEach(k=>{let v=w?w[k]||'':'';if((k==='rb'||k==='point')&&v)v=won(num(v));if(k==='phone')v=v?to8(v):'';$('w_'+k).value=v});
+  WS={wo:w&&w.wo||'',wt:w&&w.wt||'',wmax:!!(w&&w.wmax),wd:w&&w.wd||'',wadd:(w&&w.wadd||[]).slice()};drawWS();$('w_point').value=w&&w.point!==''&&w.point!=null?fmtP(w.point):'';wAuto={p:$('w_point').value,plan:$('w_plan').value,kind:$('w_kind').value};
   if(!w)$('w_date').value=ymd(new Date());$('wDel').hidden=!w;$('wConfirm').hidden=true;openSheet('wSheet');
 }
 $('w_phone').addEventListener('input',p8);
 $('wForm').addEventListener('submit',async e=>{
   e.preventDefault();if(S.busy)return;const v={type:'wired'};WF.forEach(k=>v[k]=$('w_'+k).value.trim());
-  v.rb=v.rb?num(v.rb):'';v.point=v.point?num(v.point):'';const d=v.phone.replace(/\D/g,'');v.phone=d?'010-'+to8(d):'';
+  v.rb=v.rb?num(v.rb):'';v.point=v.point?pf(v.point):'';Object.assign(v,{wo:WS.wo,wt:WS.wt,wmax:!!(WS.wt&&WS.wmax),wd:WS.wd,wadd:WS.wadd.slice()});const d=v.phone.replace(/\D/g,'');v.phone=d?'010-'+to8(d):'';
   const err=t=>{$('wErr').textContent=t;$('wErr').hidden=false};
   if(!v.date)return err('청약일을 넣어 주세요.');if(!v.name)return err('고객명을 넣어 주세요.');if(d&&d.length!==8)return err('연락처 뒤 8자리를 끝까지 넣어 주세요.');
-  const old=S.wedit?S.wired.find(x=>x.id===S.wedit):null;v.createdAt=old?old.createdAt:Date.now();if(old&&old.archived)v.archived=true;
+  const old=S.wedit?S.wired.find(x=>x.id===S.wedit):null;v.createdAt=old?old.createdAt:Date.now();if(old&&old.archived)v.archived=true;v.memo=old&&old.memo||'';if(v.instDate&&(!v.status||/대기/.test(v.status)))v.status='설치완료';
   S.busy=true;try{await putRec(old?old.id:newId(),v);closeSheets();toast(old?'수정했어요':'등록했어요')}catch(x){err('저장하지 못했어요. '+errText(x))}finally{S.busy=false}
 });
 $('wDel').onclick=()=>{$('wConfirm').hidden=false};$('wNo').onclick=()=>{$('wConfirm').hidden=true};
@@ -1606,7 +1640,7 @@ function drawReport(){
   const ym=repMonth,[y,m]=ym.split('-').map(Number),rows=repData(ym),name=$('rName').value.trim();
   const wired=wiredOf(ym);
   const F='"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif',YEL='#fde7a2';
-  const wd=wired.map((w0,i)=>[String(i+1),shortDate(w0.date),w0.name||'',w0.kind||'',w0.rb?won(w0.rb):'',w0.point?won(w0.point):'',w0.plan||'',w0.status||'']);
+  const wd=wired.map((w0,i)=>[String(i+1),shortDate(w0.date),w0.name||'',w0.kind||'',w0.rb?won(w0.rb):'',w0.point?fmtP(w0.point):'',w0.plan||'',(w0.status||(w0.instDate?'설치완료':''))+(w0.instDate?' '+shortDate(w0.instDate):'')]);
   /* 칸 너비: 제목·내용 글자 길이에 맞춰 자동 */
   const mc=document.createElement('canvas').getContext('2d'),tw=(t,b)=>{mc.font=(b?'700 ':'500 ')+'14px '+F;return mc.measureText(t||'').width};
   const CW=RC.map(([t],j)=>Math.ceil(Math.max(j===0?40:48,tw(t,1),...rows.map(d=>tw(d[j],j===0)))+22));
@@ -1619,11 +1653,11 @@ function drawReport(){
     if(t){let fs=o.fs||14;if(o.left){g.font='700 '+fs+'px '+F;g.fillStyle=o.fg||'#111';g.textAlign='left';g.textBaseline='middle';g.fillText(t,x+12,yy+h/2+1);if(o.right){g.textAlign='right';g.font='600 '+fs+'px '+F;g.fillText(o.right,x+w-12,yy+h/2+1)}return}g.font=(o.b?'700 ':'500 ')+fs+'px '+F;while(g.measureText(t).width>w-8&&fs>9){fs-=.5;g.font=(o.b?'700 ':'500 ')+fs+'px '+F}
       g.fillStyle='#111';g.textAlign='center';g.textBaseline='middle';g.fillText(t,x+w/2,yy+h/2+1)}};
   cell(0,0,W,TH,m+'월 판매보고서'+(name?' / '+name:''),{b:1,fs:18});
-  const ml=repRows(ym),mA=ml.reduce((a,r)=>a+num(r.arpu),0),mR=ml.reduce((a,r)=>a+num(r.rb),0),wR=wired.reduce((a,w)=>a+num(w.rb),0),wP=wired.reduce((a,w)=>a+num(w.point),0);
+  const ml=repRows(ym),mA=ml.reduce((a,r)=>a+num(r.arpu),0),mR=ml.reduce((a,r)=>a+num(r.rb),0),wR=wired.reduce((a,w)=>a+num(w.rb),0),wP=wired.reduce((a,w)=>a+pf(w.point),0);
   cell(0,TH,W,SH,'무선  ·  '+rows.length+'건',{left:1,bg:'#dce8fb',fg:'#123f8a',fs:13.5,right:'평균 ARPU '+(ml.length?won(Math.round(mA/ml.length)):0)+'원    무선RB 합계 '+won(mR)+'원'});
   let yy=TH+SH,x=0;RC.forEach(([t],i)=>{const w=CW[i];cell(x,yy,w,RH,t,{b:1,bg:i?YEL:'#fff'});x+=w});
   for(let i=0;i<n;i++){yy+=RH;x=0;const d=rows[i]||[String(i+1)];RC.forEach((c,j)=>{const w=CW[j];cell(x,yy,w,RH,d[j]||'',{b:j===0||(j===9&&d[j])});x+=w})}
-  yy+=RH+GAP;cell(0,yy,W,SH,'유선  ·  '+wired.length+'건',{left:1,bg:'#dcf2e4',fg:'#0d5c33',fs:13.5,right:'유선RB 합계 '+won(wR)+'원    Point 합계 '+won(wP)+'원'});yy+=SH-RH;
+  yy+=RH+GAP;cell(0,yy,W,SH,'유선  ·  '+wired.length+'건',{left:1,bg:'#dcf2e4',fg:'#0d5c33',fs:13.5,right:'유선RB 합계 '+won(wR)+'원    Point 합계 '+fmtP(wP)});yy+=SH-RH;
   yy+=RH;x=0;let ci=0;WC.forEach(([t,span],i)=>{let w=0;for(let k=0;k<span;k++)w+=CW[ci++];cell(x,yy,w,RH,t,{b:1,bg:i?YEL:'#fff'});x+=w});
   for(let i=0;i<nw;i++){yy+=RH;x=0;ci=0;const d=wd[i]||[String(i+1)];
     WC.forEach(([,span],j)=>{let w=0;for(let k=0;k<span;k++)w+=CW[ci++];cell(x,yy,w,RH,d[j]||'',{b:j===0});x+=w})}
@@ -1775,7 +1809,7 @@ function wiredRec(r,hd,year){
   const m=hd.m,g=k=>m[k]!=null?String(r[m[k]]||'').trim():'';
   const name=g('name').replace(/\s+/g,' ').trim(),date=pDate(g('date'),year);
   if(!name||!date||/^(고객명|합계|소계|총RB|누적RB)$/.test(name.replace(/\s/g,'')))return null;
-  const v={type:'wired',date,name,phone:pSvc(g('phone')),wsvc:g('wsvc').replace(/\s/g,''),kind:g('kind'),rb:num(g('rb'))||'',point:num(g('point'))||'',plan:g('plan'),status:g('status'),support:g('support'),memo:g('memo')};
+  const v={type:'wired',date,name,phone:pSvc(g('phone')),wsvc:g('wsvc').replace(/\s/g,''),kind:g('kind'),rb:num(g('rb'))||'',point:pf(g('point'))||'',plan:g('plan'),status:g('status'),support:g('support'),memo:g('memo')};
   const ex=[];hd.extra.forEach(([i,t])=>{const x=String(r[i]||'').trim();if(x)ex.push('['+t+'] '+x)});if(ex.length)v.memo=ex.join('\n')+(v.memo?'\n'+v.memo:'');
   v.createdAt=Date.now();v.imported=+date.slice(0,4);if(+date.slice(0,4)<yNow)v.archived=true;
   return{v};
