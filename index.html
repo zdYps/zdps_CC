@@ -1552,22 +1552,25 @@ function drawReport(){
   const CW=RC.map(([t],j)=>Math.ceil(Math.max(j===0?40:48,tw(t,1),...rows.map(d=>tw(d[j],j===0)))+22));
   {let ci=0;WC.forEach(([t,span],i)=>{const idx=[];for(let k=0;k<span;k++)idx.push(ci++);const need=Math.ceil(Math.max(tw(t,1),...wd.map(d=>tw(d[i],i===0)))+22),have=idx.reduce((a,k)=>a+CW[k],0);if(need>have){const add=Math.ceil((need-have)/span);idx.forEach(k=>CW[k]+=add)}})}
   {mc.font='700 18px '+F;const need=Math.ceil(mc.measureText(m+'월 판매보고서'+(name?' / '+name:'')).width+40),have=CW.reduce((a,b)=>a+b,0);if(need>have){const add=Math.ceil((need-have)/(CW.length-1));for(let j=1;j<CW.length;j++)CW[j]+=add}}
-  const n=Math.max(15,rows.length),nw=Math.max(1,wired.length),RH=28,TH=34,P=2,W=CW.reduce((a,b)=>a+b,0);
-  const H=TH+RH*(1+n)+RH*(1+nw),sc=2,cv=document.createElement('canvas');cv.width=(W+P*2)*sc;cv.height=(H+P*2)*sc;
+  const n=Math.max(1,rows.length),nw=Math.max(1,wired.length),RH=28,TH=34,P=2,W=CW.reduce((a,b)=>a+b,0);
+  const SH=26,GAP=10,H=TH+SH+RH*(1+n)+GAP+SH+RH*(1+nw),sc=2,cv=document.createElement('canvas');cv.width=(W+P*2)*sc;cv.height=(H+P*2)*sc;
   const g=cv.getContext('2d');g.scale(sc,sc);g.fillStyle='#fff';g.fillRect(0,0,W+P*2,H+P*2);g.translate(P,P);
   const cell=(x,yy,w,h,t,o)=>{o=o||{};if(o.bg){g.fillStyle=o.bg;g.fillRect(x,yy,w,h)}g.strokeStyle='#222';g.lineWidth=1;g.strokeRect(x+.5,yy+.5,w,h);
-    if(t){let fs=o.fs||14;g.font=(o.b?'700 ':'500 ')+fs+'px '+F;while(g.measureText(t).width>w-8&&fs>9){fs-=.5;g.font=(o.b?'700 ':'500 ')+fs+'px '+F}
+    if(t){let fs=o.fs||14;if(o.left){g.font='700 '+fs+'px '+F;g.fillStyle=o.fg||'#111';g.textAlign='left';g.textBaseline='middle';g.fillText(t,x+12,yy+h/2+1);if(o.right){g.textAlign='right';g.font='600 '+fs+'px '+F;g.fillText(o.right,x+w-12,yy+h/2+1)}return}g.font=(o.b?'700 ':'500 ')+fs+'px '+F;while(g.measureText(t).width>w-8&&fs>9){fs-=.5;g.font=(o.b?'700 ':'500 ')+fs+'px '+F}
       g.fillStyle='#111';g.textAlign='center';g.textBaseline='middle';g.fillText(t,x+w/2,yy+h/2+1)}};
   cell(0,0,W,TH,m+'월 판매보고서'+(name?' / '+name:''),{b:1,fs:18});
-  let yy=TH,x=0;RC.forEach(([t],i)=>{const w=CW[i];cell(x,yy,w,RH,t,{b:1,bg:i?YEL:'#fff'});x+=w});
+  const ml=repRows(ym),mA=ml.reduce((a,r)=>a+num(r.arpu),0),mR=ml.reduce((a,r)=>a+num(r.rb),0),wR=wired.reduce((a,w)=>a+num(w.rb),0),wP=wired.reduce((a,w)=>a+num(w.point),0);
+  cell(0,TH,W,SH,'무선  ·  '+rows.length+'건',{left:1,bg:'#dce8fb',fg:'#123f8a',fs:13.5,right:'평균 ARPU '+(ml.length?won(Math.round(mA/ml.length)):0)+'원    무선RB 합계 '+won(mR)+'원'});
+  let yy=TH+SH,x=0;RC.forEach(([t],i)=>{const w=CW[i];cell(x,yy,w,RH,t,{b:1,bg:i?YEL:'#fff'});x+=w});
   for(let i=0;i<n;i++){yy+=RH;x=0;const d=rows[i]||[String(i+1)];RC.forEach((c,j)=>{const w=CW[j];cell(x,yy,w,RH,d[j]||'',{b:j===0||(j===9&&d[j])});x+=w})}
+  yy+=RH+GAP;cell(0,yy,W,SH,'유선  ·  '+wired.length+'건',{left:1,bg:'#dcf2e4',fg:'#0d5c33',fs:13.5,right:'유선RB 합계 '+won(wR)+'원    Point 합계 '+won(wP)+'원'});yy+=SH-RH;
   yy+=RH;x=0;let ci=0;WC.forEach(([t,span],i)=>{let w=0;for(let k=0;k<span;k++)w+=CW[ci++];cell(x,yy,w,RH,t,{b:1,bg:i?YEL:'#fff'});x+=w});
   for(let i=0;i<nw;i++){yy+=RH;x=0;ci=0;const d=wd[i]||[String(i+1)];
     WC.forEach(([,span],j)=>{let w=0;for(let k=0;k<span;k++)w+=CW[ci++];cell(x,yy,w,RH,d[j]||'',{b:j===0});x+=w})}
   repCanvas=cv;$('rImg').src=cv.toDataURL('image/png');
   const list=repRows(ym),ta=list.reduce((a,r)=>a+num(r.arpu),0),tr=list.reduce((a,r)=>a+num(r.rb),0);
   $('rLabel').textContent=y+'년 '+m+'월';
-  $('rSum').textContent='개통 '+list.length+'건 · ARPU 평균 '+(list.length?won(Math.round(ta/list.length)):0)+' · RB 합계 '+won(tr)+(list.length>15?' · 15건이 넘어서 줄을 늘렸어요':'')+(wired.length?' · 유선 '+wired.length+'건 (동판 '+repData(ym).filter(d=>d[9]).length+'건)':'');
+  $('rSum').textContent='개통 '+list.length+'건 · ARPU 평균 '+(list.length?won(Math.round(ta/list.length)):0)+' · RB 합계 '+won(tr)+(wired.length?' · 유선 '+wired.length+'건 (동판 '+repData(ym).filter(d=>d[9]).length+'건)':'');
 }
 const repFile=()=>{const[y,m]=repMonth.split('-').map(Number);return m+'월_판매보고서'+($('rName').value.trim()?'_'+$('rName').value.trim():'')+'.png'};
 const repBlob=()=>new Promise(res=>repCanvas.toBlob(res,'image/png'));
