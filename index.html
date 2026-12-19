@@ -574,6 +574,16 @@ input[type=date].inp::-webkit-calendar-picker-indicator{margin-left:auto}
       <div class="acts" style="margin-top:6px" id="calBox"><button class="btn n" id="bCalAll">케어 일정 전체 다시 보내기</button></div>
     </div>
 
+    <div class="sec" id="secCL">
+      <h4>연결 주소 잠그기</h4>
+      <p class="tipb">지금 비밀번호로 Apps Script 주소를 암호화한 글자 묶음을 만들어요. 이 글자를 코드에 넣으면 방문 기록을 지우거나 홈 화면에 다시 추가해도 주소를 입력하지 않고 비밀번호만 넣으면 열려요. 비밀번호를 바꾸면 다시 만들어야 해요.</p>
+      <div class="pw"><input class="inp" id="clPw" type="password" autocomplete="current-password" placeholder="지금 비밀번호"></div>
+      <p class="err" id="clErr"></p>
+      <div class="acts" style="margin-top:6px"><button class="btn s" id="bCL">잠근 주소 만들고 복사</button></div>
+      <textarea class="inp" id="clOut" readonly hidden style="margin-top:8px;font-size:12px;text-align:left;word-break:break-all;min-height:80px"></textarea>
+      <p class="note" id="clState" style="text-align:left;padding:6px 0 0"></p>
+    </div>
+
     <div class="sec" id="secMove" hidden>
       <h4>구글 시트 버전으로 옮기기</h4>
       <p class="tipb" id="mvTip">이 화면(아티팩트)에 저장된 고객 <b id="mvN">0</b>건을 깃허브 주소로 연 고객관리로 옮겨요. 아래 버튼으로 복사한 뒤, 깃허브 쪽 <b>설정 → 고객 가져오기</b>에 붙여넣으세요. 복사한 내용은 암호화되지 않으니 붙여넣은 뒤 다른 곳에 저장하지 마세요.</p>
@@ -757,6 +767,12 @@ const te=new TextEncoder(),td=new TextDecoder();
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)};
 const ub64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 const ITER=310000;
+/* 비밀번호로 잠근 Apps Script 주소. 비어 있으면 처음 열 때 주소를 직접 입력해요.
+   설정 > 연결 주소 잠그기 에서 만든 글자 묶음을 여기에 넣어요. */
+const CONN_LOCK='';
+async function lockKey(pw){const base=await crypto.subtle.importKey('raw',te.encode(pw),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:te.encode('cm-conn-lock-v1'),iterations:ITER},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function lockUrl(pw,url){const k=await lockKey(pw),iv=crypto.getRandomValues(new Uint8Array(12)),ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:te.encode('conn')},k,te.encode(url)));return 'v1.'+b64(iv)+'.'+b64(ct)}
+async function unlockUrl(pw,blob){const[v,iv,ct]=String(blob).split('.');if(v!=='v1')throw new Error('fmt');const k=await lockKey(pw);return td.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:ub64(iv),additionalData:te.encode('conn')},k,ub64(ct)))}
 async function derive(pw,salt,iter){
   const base=await crypto.subtle.importKey('raw',te.encode(pw.normalize('NFC')),'PBKDF2',false,['deriveBits']);
   const bits=new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:ub64(salt),iterations:iter},base,512));
@@ -857,6 +873,7 @@ async function boot(){
   if(DEV){$('lock').hidden=true;['secPw'].forEach(id=>$(id).hidden=true);return devOpen()}
   $('lock').hidden=false;$('app').hidden=true;
   if(!window.crypto||!crypto.subtle){view('', '이 브라우저는 암호화를 지원하지 않아요. 사파리나 크롬 최신 버전으로 열어 주세요.');return}
+  if(!conn&&CONN_LOCK){view('vUnlock','비밀번호를 입력하세요');$('lkConn').hidden=false;$('lkConn').textContent='연결 주소 직접 입력하기';setTimeout(()=>$('uPw').focus(),50);return}
   if(!conn){view('vConn','저장할 구글 시트의 Apps Script 웹 앱 주소를 입력하세요. 주소는 이 기기에만 기억돼요.');return}
   view('', '연결 확인 중…');
   try{
@@ -900,6 +917,10 @@ $('vSetup').addEventListener('submit',async e=>{
 $('vUnlock').addEventListener('submit',async e=>{
   e.preventDefault();const p=$('uPw').value;$('uErr').textContent='';if(!p)return;
   busyBtn($('uGo'),true,'확인 중…');
+  if(!conn&&CONN_LOCK){
+    try{const url=await unlockUrl(p,CONN_LOCK);if(!/^https:\/\/script\.google(usercontent)?\.com\//.test(url))throw 0;conn={mode:'remote',url};lsSet('cm-conn',conn)}
+    catch(x){busyBtn($('uGo'),false);$('uErr').textContent='비밀번호가 맞지 않아요.';$('uPw').select();return}
+  }
   try{
     const c=await api('config');
     const k=await derive(p,c.salt,c.iter);
@@ -1475,7 +1496,7 @@ $('bSet').onclick=()=>{document.querySelectorAll('#sSheet .sec').forEach(sec=>{s
   $('calInfo').textContent=calOn()?'고객케어예정일이 있는 고객을 저장하면 구글 캘린더 \'고객케어\'에 당일 오전 10시 알림 일정이 만들어져요. 아이폰 설정 > 캘린더 > 계정에 같은 구글 계정을 추가하면 아이폰 캘린더로 알림이 와요.':'구글 시트에 연결하면 켜져요. 그때부터 케어예정일 당일 오전 10시에 아이폰 캘린더로 알림이 와요.';
   $('calBox').hidden=!calOn();$('pErr').textContent='';
   dash2Count();
-  $('secMove').hidden=!DEV;$('lockBox').hidden=DEV;$('mvN').textContent=S.rows.length;
+  $('secMove').hidden=!DEV;$('secCL').hidden=DEV||!calOn();$('clState').textContent=CONN_LOCK?'지금 코드에 잠근 주소가 들어 있어요.':'아직 코드에 잠근 주소가 없어요.';$('clOut').hidden=true;$('clErr').textContent='';$('clPw').value='';$('lockBox').hidden=DEV;$('mvN').textContent=S.rows.length;
   $('connInfo').textContent=DEV?'수정 단계라 비밀번호 잠금 없이 열려요. 기록은 이 기기 브라우저에만 저장돼요. 기록 '+S.rows.length+'건':conn&&conn.mode==='local'?'지금은 테스트 모드예요. 기록이 이 기기 브라우저에만 암호화되어 저장돼요.':'구글 시트에는 암호화된 값만 저장돼요. 기록 '+S.rows.length+'건';
   openSheet('sSheet')};
 $('pwForm').addEventListener('submit',async e=>{
@@ -1490,7 +1511,7 @@ $('pwForm').addEventListener('submit',async e=>{
     const salt=b64(crypto.getRandomValues(new Uint8Array(16)));const nk=await derive(n,salt,ITER);
     const rows=[];for(const r of S.rows){const x=await encRec(nk.key,r.id,strip(r));rows.push({id:r.id,u:r.u,iv:x.iv,ct:x.ct})}
     await api('rekey',{auth:S.auth,newAuth:nk.auth,salt,iter:ITER,rows});
-    S.key=nk.key;S.auth=nk.auth;['pOld','pNew','pNew2'].forEach(id=>$(id).value='');closeSheets();toast('비밀번호를 바꿨어요');
+    S.key=nk.key;S.auth=nk.auth;['pOld','pNew','pNew2'].forEach(id=>$(id).value='');closeSheets();toast(CONN_LOCK?'비밀번호를 바꿨어요. 설정에서 연결 주소 잠그기를 다시 해 주세요':'비밀번호를 바꿨어요');
   }catch(x){er.textContent=errText(x)}
   finally{busyBtn($('pGo'),false)}
 });
@@ -1562,6 +1583,14 @@ $('rShare').onclick=async()=>{
 };
 $('rCopyImg').onclick=async()=>{try{await navigator.clipboard.write([new ClipboardItem({'image/png':repBlob()})]);toast('이미지를 복사했어요')}catch(e){toast('복사가 막혀 있어요. 미리보기 이미지를 길게 눌러 복사하세요')}};
 $('rCopyTsv').onclick=async()=>{const rows=repData(repMonth),t=[RC.map(c=>c[0]).join('\t')].concat(rows.map(r=>r.join('\t'))).join('\n');try{await navigator.clipboard.writeText(t);toast(rows.length+'건을 표로 복사했어요. 엑셀·넘버스에 붙여넣으세요')}catch(e){toast('복사가 막혀 있어요')}};
+$('bCL').onclick=async()=>{
+  const p=$('clPw').value,er=$('clErr');er.textContent='';if(!p){er.textContent='지금 비밀번호를 넣어 주세요.';return}
+  const b=$('bCL');busyBtn(b,true,'만드는 중…');
+  try{const c=await api('config'),k=await derive(p,c.salt,c.iter);if(k.auth!==S.auth){er.textContent='지금 비밀번호와 달라요.';return}
+    const t=await lockUrl(p,conn.url);$('clOut').value=t;$('clOut').hidden=false;$('clPw').value='';
+    try{await navigator.clipboard.writeText(t);toast('복사했어요. 이 글자를 Claude에게 보내 주세요')}catch(e){$('clOut').select();toast('아래 글자를 길게 눌러 복사해 주세요')}}
+  catch(e){er.textContent=errText(e)}finally{busyBtn(b,false)}
+};
 $('bMove').onclick=async()=>{if(!S.rows.length){toast('옮길 기록이 없어요');return}const t=JSON.stringify({cmMove:1,rows:S.rows.map(strip)});try{await navigator.clipboard.writeText(t);toast(S.rows.length+'건을 복사했어요. 깃허브 쪽에 붙여넣으세요')}catch(e){toast('복사가 막혀 있어요')}};
 $('bCsvCopy').onclick=async()=>{if(!S.rows.length){toast('내보낼 기록이 없어요');return}try{await navigator.clipboard.writeText(csvText());toast('복사했어요. 엑셀이나 메모에 붙여넣으세요')}catch(e){toast('복사가 막혀 있어요')}};
 $('bCsv').onclick=()=>{
