@@ -595,6 +595,13 @@ input[type=date].inp::-webkit-calendar-picker-indicator{margin-left:auto}
     </div>
 
 
+    <div class="sec" id="secFix">
+      <h4>금액 오류 고치기 (임시)</h4>
+      <p class="tipb">엑셀에서 가져올 때 소수점이 빠져서 ARPU·RB·지원금이 너무 크게 들어간 고객을 찾아요. 예: 33,749.999… → 33,749,999,999,999,996원. 바뀔 금액을 확인한 뒤 바꿔 주세요.</p>
+      <div class="acts" style="margin-top:6px"><button class="btn n" id="bFixFind">이상한 금액 찾기</button><button class="btn s" id="bFixGo" hidden>바꾸기</button></div>
+      <div class="pv" id="fixPv" hidden style="background:var(--bg);border-radius:14px;padding:12px 14px;margin-top:10px;font-size:13px;line-height:1.7"></div>
+    </div>
+
     <div class="sec imp" id="secImp">
       <h4>고객정보 가져오기(Numbers)</h4>
       <p class="tipb" id="impTip"><b>한 번에 가져오기:</b> 넘버스에서 파일 → 보내기 → Excel로 저장한 파일을 고르면 모든 시트(연도)의 무선·유선 표를 한 번에 읽어요. 시트 이름의 '20년도' 같은 글자로 연도를 알아내요.<br><b>한 달씩:</b> 표를 제목줄까지 복사해 아래에 붙여넣어도 돼요. 이때는 왼쪽에서 고른 연도로 읽어요.</p>
@@ -673,7 +680,7 @@ const $=id=>document.getElementById(id);
 document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false});
 {let lt=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n-lt<300&&!e.target.closest('input,textarea,select'))e.preventDefault();lt=n},{passive:false})}
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const num=v=>Number(String(v||'').replace(/[^\d]/g,''))||0;
+const num=v=>{if(typeof v==='number')return isFinite(v)?Math.round(v):0;const t=String(v||'').replace(/[^\d.]/g,'');if(!t)return 0;const f=/^\d+\.\d+$/.test(t)?parseFloat(t):Number(t.replace(/\./g,''));return isFinite(f)?Math.round(f):0};
 const won=n=>Number(n||0).toLocaleString('ko-KR');
 const pad=n=>String(n).padStart(2,'0');
 const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -1595,7 +1602,7 @@ $('bCalAll').onclick=async()=>{
   try{await careBulk(S.rows);S.rows.forEach(r=>n+=careItems(r).filter(x=>!x.done).length);toast('케어 일정 '+n+'건을 캘린더에 맞췄어요')}
   catch(e){toast(errText(e))}finally{busyBtn(b,false)}
 };
-$('bSet').onclick=()=>{document.querySelectorAll('#sSheet .sec').forEach(sec=>{sec.querySelector('.secb').hidden=true;sec.querySelector('h4').classList.remove('op')});
+$('bSet').onclick=()=>{document.querySelectorAll('#sSheet .sec').forEach(sec=>{sec.querySelector('.secb').hidden=true;sec.querySelector('h4').classList.remove('op')});$('fixPv').hidden=true;$('bFixGo').hidden=true;
   $('calInfo').textContent=calOn()?'고객케어예정일이 있는 고객을 저장하면 구글 캘린더 \'고객케어\'에 당일 오전 10시 알림 일정이 만들어져요. 아이폰 설정 > 캘린더 > 계정에 같은 구글 계정을 추가하면 아이폰 캘린더로 알림이 와요.':'구글 시트에 연결하면 켜져요. 그때부터 케어예정일 당일 오전 10시에 아이폰 캘린더로 알림이 와요.';
   $('calBox').hidden=!calOn();$('pErr').textContent='';
   $('secMove').hidden=!DEV;$('secCL').hidden=DEV||!calOn();$('clState').textContent=CONN_LOCK?'지금 코드에 잠근 주소가 들어 있어요.':'아직 코드에 잠근 주소가 없어요.';$('clOut').hidden=true;$('clErr').textContent='';$('clPw').value='';$('lockBox').hidden=DEV;$('mvN').textContent=S.rows.length;
@@ -1687,6 +1694,32 @@ $('bCL').onclick=async()=>{
     const t=await lockUrl(p,conn.url);$('clOut').value=t;$('clOut').hidden=false;$('clPw').value='';
     try{await navigator.clipboard.writeText(t);toast('복사했어요. 이 글자를 Claude에게 보내 주세요')}catch(e){$('clOut').select();toast('아래 글자를 길게 눌러 복사해 주세요')}}
   catch(e){er.textContent=errText(e)}finally{busyBtn(b,false)}
+};
+/* 임시: 소수점이 빠져 커진 금액 되살리기 */
+const FIXLIM={arpu:[3000,400000],rb:[1000,9000000],subsidy:[1000,9000000]},FIXN={arpu:'ARPU',rb:'RB',subsidy:'지원금'};
+function fixVal(k,v){
+  const n=+v;if(!n||n<=FIXLIM[k][1])return null;
+  const d=n.toLocaleString('fullwide',{useGrouping:false}).replace(/\D/g,''),c=[];
+  for(let i=3;i<=7&&i<d.length;i++){const f=parseFloat(d.slice(0,i)+'.'+d.slice(i)),r=Math.round(f);if(Math.abs(f-r)<0.02&&r>=FIXLIM[k][0]&&r<=FIXLIM[k][1])c.push(r)}
+  if(!c.length)return 0;const TY={arpu:[10000,200000],rb:[30000,3000000],subsidy:[10000,3000000]}[k],t=c.filter(r=>r>=TY[0]&&r<=TY[1]&&r%250===0);
+  if(t.length===1)return t[0];if(t.length>1)return -1;return c.find(r=>r%250===0)||c[0];
+}
+let fixList=[];
+$('bFixFind').onclick=()=>{
+  fixList=[];S.rows.forEach(r=>{const ch={};Object.keys(FIXLIM).forEach(k=>{const f=fixVal(k,r[k]);if(f!==null)ch[k]=f});if(Object.keys(ch).length)fixList.push({r,ch})});
+  const pv=$('fixPv');pv.hidden=false;
+  if(!fixList.length){pv.innerHTML='이상하게 큰 금액이 없어요.';$('bFixGo').hidden=true;return}
+  const amb=fixList.filter(x=>Object.values(x.ch).some(v=>v===-1));fixList=fixList.filter(x=>!amb.includes(x));
+  const line=x=>esc(shortDate(x.r.openDate||'')+' '+x.r.name+' · '+Object.entries(x.ch).map(([k,v])=>FIXN[k]+(v===-1?' (직접 확인)':' → '+(v?won(v)+'원':'0원'))).join(', '));
+  pv.innerHTML=(fixList.length?'<b>'+fixList.length+'명</b>을 이렇게 바꿔요<br>'+fixList.slice(0,60).map(line).join('<br>')+(fixList.length>60?'<br>…':''):'자동으로 바꿀 고객이 없어요.')+
+    (amb.length?'<br><br><b>'+amb.length+'명</b>은 자릿수를 정할 수 없어 바꾸지 않아요. 상세 화면에서 직접 고쳐 주세요.<br>'+amb.slice(0,30).map(line).join('<br>'):'');
+  if(!fixList.length){$('bFixGo').hidden=true;return}
+  $('bFixGo').hidden=false;$('bFixGo').textContent=fixList.length+'명 바꾸기';
+};
+$('bFixGo').onclick=async()=>{
+  if(!fixList.length||S.busy)return;S.busy=true;const b=$('bFixGo');busyBtn(b,true,'바꾸는 중…');
+  try{await putMany(fixList.map(x=>({id:x.r.id,v:Object.assign(strip(x.r),Object.fromEntries(Object.entries(x.ch).map(([k,v])=>[k,v||''])))})));render();toast(fixList.length+'명의 금액을 고쳤어요');fixList=[];$('fixPv').hidden=true;b.hidden=true}
+  catch(e){render();toast(errText(e))}finally{S.busy=false;busyBtn(b,false)}
 };
 $('bMove').onclick=async()=>{if(!S.rows.length){toast('옮길 기록이 없어요');return}const t=JSON.stringify({cmMove:1,rows:S.rows.concat(S.wired).map(strip)});try{await navigator.clipboard.writeText(t);toast(S.rows.length+'건을 복사했어요. 깃허브 쪽에 붙여넣으세요')}catch(e){toast('복사가 막혀 있어요')}};
 $('bCsvCopy').onclick=async()=>{if(!S.rows.length){toast('내보낼 기록이 없어요');return}try{await navigator.clipboard.writeText(csvText());toast('복사했어요. 엑셀이나 메모에 붙여넣으세요')}catch(e){toast('복사가 막혀 있어요')}};
