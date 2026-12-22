@@ -162,6 +162,8 @@ body.notags #list .tags{display:none}
 .sheet:not(.on){visibility:hidden}
 .sheet.on{transform:none;box-shadow:0 0 0 100vmax rgba(0,0,0,.45);transition:transform .25s ease-out,visibility 0s}
 .sheet .in{max-width:640px;margin:0 auto}
+/* 키패드가 올라오면 시트를 키패드 바로 위로 올려요 */
+body.kb .sheet.on{bottom:var(--kb,0px);max-height:calc(var(--vvh,100vh) - 10px);border-radius:16px 16px 0 0;padding-bottom:12px}
 .dim{position:fixed;inset:0;z-index:10}
 .grab{width:40px;height:4px;border-radius:2px;background:var(--line);margin:4px auto 12px}
 .sh{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
@@ -230,8 +232,8 @@ textarea.inp{resize:none;min-height:46px;line-height:1.4;padding-top:11px;paddin
 .lbl>.ck,.lbl>.cks{margin:0 auto}
 .nmw{position:relative}
 #form .nmw .inp{padding-right:6px}
-#form .nmw:has(.nmok:not([hidden])) .inp{padding-right:50px;text-align:left;text-align-last:left;padding-left:10px}
-.nmok{position:absolute;right:5px;top:50%;transform:translateY(-50%);border:none;background:var(--pri);color:#fff;border-radius:9px;font-size:13px;font-weight:700;padding:0 9px;height:34px}
+#form .nmw:has(.nmok:not([hidden])) .inp{padding-right:38px;text-align:left;text-align-last:left;padding-left:10px}
+.nmok{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:none;background:var(--pri);color:#fff;border-radius:8px;padding:0;width:28px;height:28px;display:flex;align-items:center;justify-content:center}
 /* 순서대로 나타나기 */
 #form [data-row].off{display:none}
 #form [data-s].pend{visibility:hidden}
@@ -454,20 +456,20 @@ input[type=date].inp::-webkit-calendar-picker-indicator{margin-left:auto}
       <div class="three top3" data-row>
         <div data-s="1"><div class="lbl"><span>개통일 <em>*</em></span></div><input class="inp" id="f_openDate" type="date"></div>
         <div data-s="2"><div class="lbl">개통유형</div><select class="inp" id="f_openType"><option value="" disabled selected hidden>선택</option><option>기변</option><option>010</option><option>MNP</option></select></div>
-        <div data-s="3"><div class="lbl"><span>고객명 <em>*</em></span></div><div class="nmw"><input class="inp" id="f_name" autocomplete="off" placeholder="홍길동" enterkeyhint="done"><button type="button" class="nmok" id="nmOk" hidden>확인</button></div></div>
+        <div data-s="3"><div class="lbl"><span>고객명 <em>*</em></span></div><div class="nmw"><input autocorrect="off" spellcheck="false" class="inp" id="f_name" autocomplete="off" enterkeyhint="done"><button type="button" class="nmok" id="nmOk" hidden aria-label="확인"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button></div></div>
       </div>
       <div class="two" data-row>
-        <div data-s="4"><div class="lbl"><span>서비스번호</span><label class="ck"><input type="checkbox" id="f_p2on">연락가능번호</label></div><div class="phw"><span class="pre">010-</span><input class="inp" id="f_svc" type="tel" inputmode="numeric" autocomplete="off" placeholder="0000-0000" maxlength="9"></div></div>
-        <div data-s="5"><div class="lbl"><span>생년월일</span><label class="ck"><input type="checkbox" id="f_minor">미성년자</label></div><input class="inp" id="f_birth" inputmode="numeric" autocomplete="off" placeholder="YYMMDD" maxlength="6"></div>
+        <div data-s="4"><div class="lbl"><span>서비스번호</span><label class="ck"><input type="checkbox" id="f_p2on">연락가능번호</label></div><div class="phw"><span class="pre">010-</span><input autocorrect="off" spellcheck="false" class="inp" id="f_svc" type="tel" inputmode="numeric" autocomplete="off" maxlength="9"></div></div>
+        <div data-s="5"><div class="lbl"><span>생년월일</span><label class="ck"><input type="checkbox" id="f_minor">미성년자</label></div><input autocorrect="off" spellcheck="false" class="inp" id="f_birth" inputmode="numeric" autocomplete="off" maxlength="6"></div>
       </div>
       <div class="two" id="p2Box" data-s="4" hidden>
-        <div><div class="lbl"><span>연락가능번호</span><span class="cks"><label class="ck"><input type="checkbox" data-pw="모">모</label><label class="ck"><input type="checkbox" data-pw="부">부</label></span></div><div class="phw"><span class="pre">010-</span><input class="inp" id="f_svc2" type="tel" inputmode="numeric" autocomplete="off" placeholder="0000-0000" maxlength="9"></div></div>
-        <div><div class="lbl">이름</div><input class="inp" id="f_p2name" autocomplete="off" placeholder="이름"></div>
+        <div><div class="lbl"><span>연락가능번호</span><span class="cks"><label class="ck"><input type="checkbox" data-pw="모">모</label><label class="ck"><input type="checkbox" data-pw="부">부</label></span></div><div class="phw"><span class="pre">010-</span><input autocorrect="off" spellcheck="false" class="inp" id="f_svc2" type="tel" inputmode="numeric" autocomplete="off" maxlength="9"></div></div>
+        <div><div class="lbl">이름</div><input autocorrect="off" spellcheck="false" class="inp" id="f_p2name" autocomplete="off"></div>
       </div>
 
       <div class="three" data-row>
         <div data-s="6"><div class="lbl">개통기기</div><button type="button" class="pickb sm" id="bDevice"></button></div>
-        <div data-s="7"><div class="lbl">지원금</div><div class="won"><input class="inp" id="f_subsidy" inputmode="numeric" autocomplete="off" placeholder="0" data-money></div></div>
+        <div data-s="7"><div class="lbl">지원금</div><div class="won"><input autocorrect="off" spellcheck="false" class="inp" id="f_subsidy" inputmode="numeric" autocomplete="off" data-money></div></div>
         <div data-s="7"><div class="lbl">결제</div><select class="inp" id="f_pay"><option value="" disabled selected hidden>선택</option><option>일시불</option><option>할부 6개월</option><option>할부 12개월</option><option>할부 24개월</option><option>할부 36개월</option><option>할부 48개월</option></select></div>
       </div>
       <div class="two" data-row>
@@ -476,8 +478,8 @@ input[type=date].inp::-webkit-calendar-picker-indicator{margin-left:auto}
       </div>
 
       <div class="two" data-row>
-        <div data-s="10"><div class="lbl">ARPU</div><div class="won"><input class="inp" id="f_arpu" inputmode="numeric" autocomplete="off" placeholder="0" data-money></div></div>
-        <div data-s="10"><div class="lbl">RB</div><div class="won"><input class="inp" id="f_rb" inputmode="numeric" autocomplete="off" placeholder="0" data-money></div></div>
+        <div data-s="10"><div class="lbl">ARPU</div><div class="won"><input autocorrect="off" spellcheck="false" class="inp" id="f_arpu" inputmode="numeric" autocomplete="off" data-money></div></div>
+        <div data-s="10"><div class="lbl">RB</div><div class="won"><input autocorrect="off" spellcheck="false" class="inp" id="f_rb" inputmode="numeric" autocomplete="off" data-money></div></div>
       </div>
 
       <div class="two" data-row>
@@ -494,13 +496,13 @@ input[type=date].inp::-webkit-calendar-picker-indicator{margin-left:auto}
         <span class="ctag n">요금제</span><button type="button" class="pickb sm wide" id="bDown"></button><input type="hidden" id="f_downPlan"></div>
         <label class="ctag c ckt"><input type="checkbox" id="cbCxl">부가해지</label><span class="cof wide" id="oCxl">체크하면 입력해요</span>
         <div class="cgp" id="gCxl"><input class="inp" id="f_cxlDate" type="date"><button type="button" class="opt" data-m="6" data-k="cxlDate">+6개월</button>
-        <span class="ctag n">서비스</span><input class="inp wide" id="f_cxlSvc" placeholder="해지할 부가서비스" autocomplete="off">
+        <span class="ctag n">서비스</span><input autocorrect="off" spellcheck="false" class="inp wide" id="f_cxlSvc" autocomplete="off">
         <label class="syncl"><input type="checkbox" id="f_cxlSync">부가해지 날짜를 하향요금제 날짜와 같게 맞추기</label></div>
       </div>
       </div>
 
       <div data-s="14" data-row><div class="lbl">비고</div>
-      <textarea class="inp" id="f_memo" placeholder="메모" rows="1"></textarea></div>
+      <textarea autocorrect="off" spellcheck="false" class="inp" id="f_memo" rows="1"></textarea></div>
       <button type="button" class="skip" id="fSkip">이 항목 건너뛰기 ›</button>
 
       <p class="err" id="fErr" hidden></p>
@@ -637,19 +639,17 @@ input[type=date].inp::-webkit-calendar-picker-indicator{margin-left:auto}
     <div class="grab"></div>
     <div class="sh"><h3 id="wTitle">유선 등록</h3><button class="x" data-close aria-label="닫기">✕</button></div>
     <form id="wForm" class="wf" novalidate>
-      <div class="two"><div><div class="lbl">청약일 <em>*</em></div><input class="inp" id="w_date" type="date"></div><div><div class="lbl">고객명 <em>*</em></div><input class="inp" id="w_name" autocomplete="off" placeholder="홍길동"></div></div>
-      <div class="two"><div><div class="lbl">연락처</div><div class="phw"><span class="pre">010-</span><input class="inp" id="w_phone" type="tel" inputmode="numeric" autocomplete="off" placeholder="0000-0000" maxlength="9"></div></div><div><div class="lbl">서비스번호</div><input class="inp" id="w_wsvc" inputmode="numeric" autocomplete="off" placeholder="유선 서비스번호"></div></div>
+      <div class="two"><div><div class="lbl">청약일 <em>*</em></div><input class="inp" id="w_date" type="date"></div><div><div class="lbl">고객명 <em>*</em></div><input autocorrect="off" spellcheck="false" class="inp" id="w_name" autocomplete="off"></div></div>
+      <div class="two"><div><div class="lbl">연락처</div><div class="phw"><span class="pre">010-</span><input autocorrect="off" spellcheck="false" class="inp" id="w_phone" type="tel" inputmode="numeric" autocomplete="off" maxlength="9"></div></div><div><div class="lbl">서비스번호</div><input autocorrect="off" spellcheck="false" class="inp" id="w_wsvc" inputmode="numeric" autocomplete="off"></div></div>
       <div class="lbl">초고속 (인터넷)</div><div class="chips" id="wcNet"></div>
       <div class="lbl">번들 IPTV <span class="lsub">· 인터넷과 같은 등급이 자동 선택돼요</span></div><div class="chips" id="wcTv"></div>
       <div class="lbl">동판 초고속 <span class="lsub">· 추가 합산</span></div><div class="chips" id="wcDong"></div>
       <div class="lbl">부가 <span class="lsub">· 해당 시 선택</span></div><div class="chips" id="wcAdd"></div>
-      <div class="two"><div><div class="lbl">Point <span class="lsub">· 자동 계산</span></div><input class="inp" id="w_point" inputmode="decimal" autocomplete="off" placeholder="0" style="text-align:center;font-weight:700"></div><div><div class="lbl">RB</div><div class="won"><input class="inp" id="w_rb" inputmode="numeric" autocomplete="off" placeholder="0" data-money></div></div></div>
-      <div class="two"><div><div class="lbl">청약 종류</div><input class="inp" id="w_kind" list="wKinds" autocomplete="off" placeholder="단품·번들·동판" style="text-align:center"></div><div><div class="lbl">설치현황</div><input class="inp" id="w_status" list="wStats" autocomplete="off" placeholder="대기·설치완료" style="text-align:center"></div></div>
+      <div class="two"><div><div class="lbl">Point <span class="lsub">· 자동 계산</span></div><input autocorrect="off" spellcheck="false" class="inp" id="w_point" inputmode="decimal" autocomplete="off" style="text-align:center;font-weight:700"></div><div><div class="lbl">RB</div><div class="won"><input autocorrect="off" spellcheck="false" class="inp" id="w_rb" inputmode="numeric" autocomplete="off" data-money></div></div></div>
+      <div class="two"><div><div class="lbl">청약 종류</div><input autocorrect="off" spellcheck="false" class="inp" id="w_kind" autocomplete="off" style="text-align:center"></div><div><div class="lbl">설치현황</div><input autocorrect="off" spellcheck="false" class="inp" id="w_status" autocomplete="off" style="text-align:center"></div></div>
       <div class="lbl">설치완료일 <span class="lsub">· 날짜를 넣으면 설치현황이 설치완료로 바뀌어요</span></div><input class="inp" id="w_instDate" type="date">
-      <div class="lbl">유선요금제 <span class="lsub">· 고르면 자동 입력, 직접 수정 가능</span></div><input class="inp" id="w_plan" autocomplete="off" placeholder="예: 초고속 기가 + 번들 IPTV 기가">
-      <div class="lbl">지원현황</div><input class="inp" id="w_support" autocomplete="off" placeholder="예: 20만 페이백 3/31 지급 예정">
-      <datalist id="wKinds"><option>단품</option><option>번들</option><option>동판</option></datalist>
-      <datalist id="wStats"><option>대기</option><option>설치완료</option><option>취소</option></datalist>
+      <div class="lbl">유선요금제 <span class="lsub">· 고르면 자동 입력, 직접 수정 가능</span></div><input autocorrect="off" spellcheck="false" class="inp" id="w_plan" autocomplete="off">
+      <div class="lbl">지원현황</div><input autocorrect="off" spellcheck="false" class="inp" id="w_support" autocomplete="off">
       <p class="err" id="wErr" hidden></p>
       <div class="acts" style="margin-top:12px"><button type="submit" class="btn s">저장</button><button type="button" class="btn r" id="wDel" style="flex:0 0 auto;padding:15px 20px">삭제</button></div>
       <div class="acts" id="wConfirm" hidden style="margin-top:8px"><button type="button" class="btn n" id="wNo">취소</button><button type="button" class="btn r" id="wYes">정말 삭제</button></div>
@@ -666,7 +666,7 @@ input[type=date].inp::-webkit-calendar-picker-indicator{margin-left:auto}
   <div class="in">
     <div class="grab"></div>
     <div class="sh"><h3>판매보고서</h3><button class="x" data-close aria-label="닫기">✕</button></div>
-    <div class="rp-top"><button class="mb" id="rPrev" aria-label="이전 달">‹</button><b id="rLabel"></b><button class="mb" id="rNext" aria-label="다음 달">›</button><input class="inp" id="rName" placeholder="작성자 이름" autocomplete="off"></div>
+    <div class="rp-top"><button class="mb" id="rPrev" aria-label="이전 달">‹</button><b id="rLabel"></b><button class="mb" id="rNext" aria-label="다음 달">›</button><input autocorrect="off" spellcheck="false" class="inp" id="rName" autocomplete="off"></div>
     <img class="rp-img" id="rImg" alt="판매보고서 미리보기">
     <p class="rp-sum" id="rSum"></p>
     <div class="acts" style="margin-top:10px"><button class="btn s" id="rShare">공유 · 이미지 저장</button></div>
@@ -689,6 +689,11 @@ input[type=date].inp::-webkit-calendar-picker-indicator{margin-left:auto}
 (()=>{
 'use strict';
 const $=id=>document.getElementById(id);
+/* 이름 칸: 한글·영어·띄어쓰기만 (한글 조합 중에는 건드리지 않아요) */
+const NAME_BAD=/[^A-Za-z\u1100-\u11FF\u3131-\u318E\uAC00-\uD7A3 ]/g;
+function nameOnly(el){if(!el)return;const fx=()=>{const v=el.value,n=v.replace(NAME_BAD,'');if(n!==v){const p=el.selectionStart-(v.length-n.length);el.value=n;try{el.setSelectionRange(p,p)}catch(e){}}};
+  el.addEventListener('input',e=>{if(e.isComposing)return;fx()});el.addEventListener('compositionend',fx);el.addEventListener('blur',fx)}
+['f_name','f_p2name','w_name'].forEach(id=>nameOnly(document.getElementById(id)));
 /* 확대·축소 막기 (두 손가락 확대, 두 번 탭 확대) */
 ['gesturestart','gesturechange','gestureend'].forEach(ev=>document.addEventListener(ev,e=>e.preventDefault(),{passive:false}));
 document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false});
@@ -1125,6 +1130,15 @@ $('mAll').onclick=()=>{S.all=!S.all;render()};
 $('list').addEventListener('click',e=>{const b=e.target.closest('.it');if(b)openDetail(b.dataset.id)});
 
 /* ===== 시트 ===== */
+/* ===== 아이폰 키패드 대응 ===== */
+const VV=window.visualViewport;
+function kbFit(){if(!VV)return;const kb=Math.max(0,Math.round(window.innerHeight-VV.height-VV.offsetTop)),R=document.documentElement.style;R.setProperty('--kb',kb+'px');R.setProperty('--vvh',Math.round(VV.height)+'px');document.body.classList.toggle('kb',kb>80)}
+function kbShow(){const a=document.activeElement;if(!a||!/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return;const sh=a.closest('.sheet.on');if(!sh)return;
+  const r=a.getBoundingClientRect(),sr=sh.getBoundingClientRect(),top=r.top-sr.top,want=Math.max(56,sh.clientHeight*0.28);
+  if(top<want-10||r.bottom>sr.bottom-16)sh.scrollTo({top:sh.scrollTop+top-want,behavior:'smooth'})}
+if(VV){VV.addEventListener('resize',()=>{kbFit();setTimeout(kbShow,60)});VV.addEventListener('scroll',kbFit)}
+document.addEventListener('focusin',e=>{if(e.target.closest&&e.target.closest('.sheet.on')){setTimeout(()=>{kbFit();kbShow()},350)}});
+document.addEventListener('focusout',()=>setTimeout(kbFit,350));
 function openSheet(id){document.querySelectorAll('.sheet.on').forEach(s=>s.classList.remove('on'));$('dim').hidden=false;$(id).classList.add('on');$(id).scrollTop=0}
 function closeSheets(){document.querySelectorAll('.sheet.on').forEach(s=>s.classList.remove('on'));$('dim').hidden=true;$('dConfirm').hidden=true}
 $('dim').onclick=()=>{if($('pSheet').classList.contains('on'))$('pSheet').classList.remove('on');else closeSheets()};
@@ -1300,7 +1314,7 @@ function drawPicker(){
     PLANS.forEach(([g,l])=>{const open=planOpen.has(g);
       h+='<button type="button" class="gh" data-gh="'+esc(g)+'"><span>'+esc(g)+'</span><span class="gcn">'+l.length+'개</span><span class="gv">'+(open?'▴':'▾')+'</span></button>';
       if(open)h+='<div class="plg" style="margin-bottom:10px">'+l.map(([n])=>'<button type="button" class="pl'+((pkDown?$('f_downPlan').value===n:fx.plan&&fx.plan.name===n)?' on':'')+'" data-pl="'+esc(n)+'">'+esc(n.replace('데이터플러스 ','데이터+ '))+'</button>').join('')+'</div>'});
-    h+='<div class="pg">목록에 없는 요금제</div><div class="manual"><input class="inp" id="pkPlan" placeholder="요금제 이름" autocomplete="off"><button type="button" class="btn s" data-plm="1">선택</button></div>';
+    h+='<div class="pg">목록에 없는 요금제</div><div class="manual"><input autocorrect="off" spellcheck="false" class="inp" id="pkPlan" autocomplete="off"><button type="button" class="btn s" data-plm="1">선택</button></div>';
     body.innerHTML=h;return;
   }
   if(PK==='sub'){
