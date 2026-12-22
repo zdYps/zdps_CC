@@ -163,7 +163,10 @@ body.notags #list .tags{display:none}
 .sheet.on{transform:none;box-shadow:0 0 0 100vmax rgba(0,0,0,.45);transition:transform .25s ease-out,visibility 0s}
 .sheet .in{max-width:640px;margin:0 auto}
 /* 키패드가 올라오면 시트를 키패드 바로 위로 올려요 */
-body.kb .sheet.on{bottom:var(--kb,0px);max-height:calc(var(--vvh,100vh) - 10px);border-radius:16px 16px 0 0;padding-bottom:12px}
+body.kb .sheet.on{bottom:var(--kb,0px);max-height:calc(var(--vvh,100vh) - 10px);border-radius:16px 16px 0 0;padding-bottom:0}
+#kbFill{position:fixed;left:0;right:0;bottom:0;height:calc(var(--kb,0px) + 2px);background:var(--card);z-index:11;display:none;pointer-events:none}
+body.kb.shon #kbFill{display:block}
+body.kb .sheet.on .sticky{bottom:0;padding-bottom:10px;margin-bottom:0}
 .dim{position:fixed;inset:0;z-index:10}
 .grab{width:40px;height:4px;border-radius:2px;background:var(--line);margin:4px auto 12px}
 .sh{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
@@ -657,6 +660,7 @@ input[type=date].inp::-webkit-calendar-picker-indicator{margin-left:auto}
   </div>
 </section>
 
+<div id="kbFill" aria-hidden="true"></div>
 <div class="cmenu" id="cMenu" hidden><div class="cm-in">
   <div class="cm-g"><div class="cm-t" id="cmT"></div><div class="cm-row"><a id="cmTel" href="#"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg><span>전화</span></a><a id="cmSms" href="#"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12z"/></svg><span>문자</span></a><button type="button" id="cmCopy"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M5 15H4.5A1.5 1.5 0 0 1 3 13.5v-9A1.5 1.5 0 0 1 4.5 3h9A1.5 1.5 0 0 1 15 4.5V5"/></svg><span>복사</span></button></div></div>
 </div></div>
@@ -1132,7 +1136,7 @@ $('list').addEventListener('click',e=>{const b=e.target.closest('.it');if(b)open
 /* ===== 시트 ===== */
 /* ===== 아이폰 키패드 대응 ===== */
 const VV=window.visualViewport;
-function kbFit(){if(!VV)return;const kb=Math.max(0,Math.round(window.innerHeight-VV.height-VV.offsetTop)),R=document.documentElement.style;R.setProperty('--kb',kb+'px');R.setProperty('--vvh',Math.round(VV.height)+'px');document.body.classList.toggle('kb',kb>80)}
+function kbFit(){if(!VV)return;const kb=Math.max(0,Math.round(window.innerHeight-VV.height-VV.offsetTop)),R=document.documentElement.style;R.setProperty('--kb',kb+'px');R.setProperty('--vvh',Math.round(VV.height)+'px');document.body.classList.toggle('kb',kb>80);document.body.classList.toggle('shon',!!document.querySelector('.sheet.on'))}
 function kbShow(){const a=document.activeElement;if(!a||!/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return;const sh=a.closest('.sheet.on');if(!sh)return;
   const r=a.getBoundingClientRect(),sr=sh.getBoundingClientRect(),top=r.top-sr.top,want=Math.max(56,sh.clientHeight*0.28);
   if(top<want-10||r.bottom>sr.bottom-16)sh.scrollTo({top:sh.scrollTop+top-want,behavior:'smooth'})}
