@@ -129,6 +129,18 @@ body.notags #list .tags{display:none}
 #form.solo [data-s]:not(.son){display:none!important}#form.solo [data-row]:not(.son):not(.rsel){display:none!important}
 #form.solo [data-row].rsel{display:flex;gap:8px}#form.solo [data-row].rsel>.son{flex:1;min-width:0}#form.solo:not(.s12) #cregBox{display:none}
 .dr{cursor:pointer;align-items:center}.dr .ed{font-style:normal;color:var(--sub);font-size:15px;flex:none}.dr .emp{font-style:normal;color:var(--sub);font-weight:500}
+.pnum{border:none;background:none;padding:0;font:inherit;font-weight:inherit;color:var(--pri);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.cmenu{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.4);display:flex;align-items:flex-end;justify-content:center;padding:0 10px calc(10px + env(safe-area-inset-bottom,0px))}
+.cm-in{width:100%;max-width:480px;display:flex;flex-direction:column;gap:8px}
+.cm-g{background:var(--card);border-radius:16px;overflow:hidden}
+.cm-t{text-align:center;font-size:13px;color:var(--sub);padding:12px 10px 10px;border-bottom:1px solid var(--line)}
+.cm-g a,.cm-g button{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:54px;border:none;background:none;font-size:17px;font-weight:600;color:var(--pri);text-decoration:none;border-bottom:1px solid var(--line)}
+.cm-g>:last-child{border-bottom:none}
+.cm-row{display:grid;grid-template-columns:repeat(3,1fr);padding:10px 8px 12px;gap:6px}
+.cm-row a,.cm-row button{flex-direction:column;gap:6px;min-height:80px!important;border:none!important;border-radius:14px;background:var(--pri-bg)!important;font-size:13px!important;font-weight:700}
+.pwho{color:var(--sub);font-weight:500}
+.cm-row>*{width:auto!important;min-width:0}
+.cm-t b{color:var(--text);font-size:16px;font-weight:700}.cm-t{position:relative}.cm-n{position:static;display:inline-block}.cm-n .cm-l{position:absolute;left:12px;right:auto;top:50%;transform:translateY(-50%);margin:0;white-space:nowrap}.cm-l{display:inline-block;margin-left:8px;font-size:12px;font-weight:700;color:var(--pri);background:var(--pri-bg);border-radius:99px;padding:3px 9px;vertical-align:2px}.cm-x{font-weight:700!important;color:var(--text)!important}
 .tl{display:inline-flex;gap:6px;margin-left:8px;vertical-align:middle}.tl a{font-size:12.5px;font-weight:700;padding:4px 10px;border-radius:99px;background:var(--pri-bg);color:var(--pri);text-decoration:none}
 .sec h4.tt{cursor:pointer;display:flex;align-items:center;gap:6px;-webkit-user-select:none;user-select:none}.sec h4.tt::after{content:'ⓘ';font-weight:600;color:var(--sub);font-size:14px}.sec h4.tt.op::after{color:var(--pri)}
 #sSheet .sec h4.tt::after{content:'›';font-size:18px;transition:transform .2s;margin-left:auto}#sSheet .sec h4.tt.op::after{transform:rotate(90deg);color:var(--pri)}#sSheet .sec h4.tt{padding:4px 0;margin:0}
@@ -645,6 +657,10 @@ input[type=date].inp::-webkit-calendar-picker-indicator{margin-left:auto}
   </div>
 </section>
 
+<div class="cmenu" id="cMenu" hidden><div class="cm-in">
+  <div class="cm-g"><div class="cm-t" id="cmT"></div><div class="cm-row"><a id="cmTel" href="#"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg><span>전화</span></a><a id="cmSms" href="#"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12z"/></svg><span>문자</span></a><button type="button" id="cmCopy"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M5 15H4.5A1.5 1.5 0 0 1 3 13.5v-9A1.5 1.5 0 0 1 4.5 3h9A1.5 1.5 0 0 1 15 4.5V5"/></svg><span>복사</span></button></div></div>
+</div></div>
+
 <!-- 판매보고서 -->
 <section class="sheet" id="rSheet" aria-label="판매보고서">
   <div class="in">
@@ -1014,7 +1030,7 @@ function card(r,it){
   if(cardPending(r)&&r.openDate){const d=diff(cardDue(r));tags.push(['카드등록 '+(d<0?(-d)+'일 지남':d===0?'오늘까지':'D-'+d),d<=3?'r':'y'])}
   careItems(r).filter(x=>!x.done).forEach(x=>tags.push([x.label+' '+shortDate(x.date),CK2[x.k][4]]));
   const sub=[r.openDate?shortDate(r.openDate)+' '+(r.openType||'개통'):'',r.device,r.plan].filter(Boolean).join(' · ');
-  return '<button class="it" data-id="'+esc(r.id)+'"><div class="r1"><b>'+esc(r.name)+'</b><span class="ph">'+esc(fmtPhone(r.svc))+'</span>'+careBadge(r,it)+'</div>'+(it?'<div class="r2" style="color:var(--txt);font-weight:700">'+esc(it.label+' '+shortDate(it.date)+(it.info?' · '+it.info:''))+'</div>':'')+
+  return '<button class="it" data-id="'+esc(r.id)+'"><div class="r1"><b>'+esc(r.name)+'</b><span class="ph">'+esc(fmtPhone(r.svc))+'</span>'+careBadge(r,it)+'</div>'+(it?'<div class="r2" style="color:var(--text);font-weight:700">'+esc(it.label+' '+shortDate(it.date)+(it.info?' · '+it.info:''))+'</div>':'')+
     '<div class="r2">'+esc(sub||'—')+'</div>'+
     (tags.length?'<div class="tags">'+tags.map(([t,c])=>'<span class="tg '+c+'">'+esc(t)+'</span>').join('')+'</div>':'')+'</button>';
 }
@@ -1556,13 +1572,17 @@ function histHtml(r){
 const FIELDS=[['openDate','개통일',fmtDate],['openType','개통유형'],['name','고객명'],['svc','서비스번호'],['phone2','연락가능번호',(v,r)=>v+(r.phone2Who||r.phone2Name?' ('+[r.phone2Who,r.phone2Name].filter(Boolean).join(' ')+')':'')],['birth','생년월일'],['minor','미성년자'],['device','개통기기'],['contract','약정'],['plan','요금제'],['arpu','ARPU',v=>won(v)+'원'],['rb','RB',v=>won(v)+'원'],['sub','구독'],['ins','보험'],['card','제휴카드',(v,r)=>v+(r.cardSel&&r.cardSel.total?' (총 '+manwon(r.cardSel.total)+' 할인)':'')+(cardNone(v)?'':(r.cardReg?' · 카드 등록 완료'+(r.cardRegDate?' ('+shortDate(r.cardRegDate)+')':''):' · 카드 미등록 (기한 '+shortDate(cardDue(r))+')'))],['downDate','하향요금제 예정',(v,r)=>fmtDate(v)+(r.downPlan?' → '+r.downPlan:'')+(r.downDone?' · 완료':'')],['cxlDate','부가해지 예정',(v,r)=>fmtDate(v)+(r.cxlSvc?' · '+r.cxlSvc:'')+(r.cxlDone?' · 완료':'')],['msc','마이스마트콜3'],['subsidy','지원금',v=>won(v)+'원'],['pay','결제'],['prevDev','개통 전 기기'],['memo','비고']];
 const has=v=>Array.isArray(v)?v.length>0:v!==''&&v!=null;
 const ED={openDate:1,openType:2,name:3,svc:4,phone2:4,birth:5,minor:5,device:6,subsidy:7,pay:7,contract:8,plan:9,sub:9,arpu:10,rb:10,ins:11,card:12,downDate:13,cxlDate:13,memo:14};
-$('dBody').addEventListener('click',e=>{if(e.target.closest('a'))return;const row=e.target.closest('[data-ed]');if(!row)return;const r=S.rows.find(x=>x.id===S.cur);if(r)openForm(r,+row.dataset.ed)});
+function callMenu(d,l){$('cmT').innerHTML='<b class="cm-n">'+(l?'<span class="cm-l">'+esc(l)+'</span>':'')+esc(fmtPhone(d))+'</b>';$('cmTel').href='tel:'+d;$('cmSms').href='sms:'+d;$('cMenu').dataset.n=d;$('cMenu').hidden=false}
+const cmClose=()=>{$('cMenu').hidden=true};
+$('cMenu').addEventListener('click',e=>{if(e.target===$('cMenu')||e.target.id==='cmX')cmClose();else if(e.target.closest('#cmTel,#cmSms'))setTimeout(cmClose,300)});
+$('cmCopy').onclick=async()=>{const n=fmtPhone($('cMenu').dataset.n||'');try{await navigator.clipboard.writeText(n);toast('번호를 복사했어요')}catch(e){toast('복사가 막혀 있어요')}cmClose()};
+$('dBody').addEventListener('click',e=>{const pc=e.target.closest('[data-call]');if(pc){e.stopPropagation();callMenu(pc.dataset.call,pc.dataset.lbl);return}if(e.target.closest('a'))return;const row=e.target.closest('[data-ed]');if(!row)return;const r=S.rows.find(x=>x.id===S.cur);if(r)openForm(r,+row.dataset.ed)});
 function openDetail(id){
   const r=S.rows.find(x=>x.id===id);if(!r)return;S.cur=id;
   $('dTitle').textContent=r.name+' 고객';
-  const tl=v=>{const d=String(v||'').replace(/\D/g,'');return d?'<span class="tl"><a href="tel:'+d+'">전화</a><a href="sms:'+d+'">문자</a></span>':''};
+  const tl=()=>'';
   $('dBody').innerHTML=FIELDS.filter(([k])=>ED[k]&&k!=='minor'||has(r[k])).map(([k,t,f])=>{const hv=has(r[k]);
-    return '<div class="dr"'+(ED[k]?' data-ed="'+ED[k]+'"':'')+'><span>'+t+'</span><b>'+(hv?esc(f?f(r[k],r):r[k]):'<i class="emp">+ 입력</i>')+(hv&&(k==='svc'||k==='phone2')?tl(r[k]):'')+'</b>'+(ED[k]?'<i class="ed">›</i>':'')+'</div>'}).join('');
+    return '<div class="dr"'+(ED[k]?' data-ed="'+ED[k]+'"':'')+'><span>'+t+'</span><b>'+(hv?((k==='svc'||k==='phone2')&&String(r[k]).replace(/\D/g,'')?'<button type="button" class="pnum" data-lbl="'+(k==='svc'?'서비스번호':'연락가능번호')+'" data-call="'+esc(String(r[k]).replace(/\D/g,''))+'">'+esc(fmtPhone(r[k]))+'</button>'+(k==='phone2'&&(r.phone2Who||r.phone2Name)?' <span class="pwho">('+esc([r.phone2Who,r.phone2Name].filter(Boolean).join(' '))+')</span>':''):esc(f?f(r[k],r):r[k])):'<i class="emp">+ 입력</i>')+(hv&&(k==='svc'||k==='phone2')?tl(r[k]):'')+'</b>'+(ED[k]?'<i class="ed">›</i>':'')+'</div>'}).join('');
   $('dHist').innerHTML=histHtml(r);
   $('dCareBox').hidden=!r.downDate&&!r.cxlDate;
   [['dDown','downDate','downDone','하향요금제'],['dCxl','cxlDate','cxlDone','부가해지']].forEach(([b,dk,ok,l])=>{$(b).hidden=!r[dk];$(b).textContent=r[ok]?l+' 완료 취소':'✓ '+l+' 완료';$(b).className='btn '+(r[ok]?'n':'g')});
