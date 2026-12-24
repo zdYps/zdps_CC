@@ -49,6 +49,7 @@ body.shield #app{filter:blur(18px)}
 .rules li.ok{color:var(--ok);font-weight:600}.rules li.ok:before{content:'● '}
 .warnbox{background:var(--warm);color:var(--warm-t);border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.5;margin:6px 0 12px}
 .lk .err{min-height:20px}
+.okf{background:#16a34a!important;border-color:#16a34a!important;color:#fff!important;transition:background .2s}
 .spin{display:inline-block;width:16px;height:16px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:sp .8s linear infinite;vertical-align:-3px;margin-right:6px}
 @keyframes sp{to{transform:rotate(360deg)}}
 .linkb{display:block;margin:14px auto 0;border:none;background:none;color:var(--sub);font-size:13px;text-decoration:underline}
@@ -162,6 +163,12 @@ body.notags #list .tags{display:none}
 .sheet:not(.on){visibility:hidden}
 .sheet.on{transform:none;box-shadow:0 0 0 100vmax rgba(0,0,0,.45);transition:transform .25s ease-out,visibility 0s}
 .sheet .in{max-width:640px;margin:0 auto}
+.dpin{position:fixed;inset:0;z-index:90;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:24px}
+.dp-in{width:100%;max-width:300px;text-align:center}.dp-t{font-size:20px;font-weight:800;margin-bottom:6px}.dp-m{font-size:14px;color:var(--sub);min-height:20px}
+.dp-dots{display:flex;justify-content:center;gap:16px;margin:22px 0 10px}.dp-dots i{width:14px;height:14px;border-radius:50%;border:2px solid var(--pri)}.dp-dots i.on{background:var(--pri)}
+.dp-dots.shake{animation:dpS .35s}@keyframes dpS{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.dp-e{color:var(--red);font-size:13px;font-weight:600;min-height:18px;margin-bottom:14px}
+.dp-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.dp-pad button{height:60px;border-radius:16px;border:1px solid var(--line);background:var(--card);font-size:22px;font-weight:600;color:var(--text)}.dp-pad button:active{background:var(--pri-bg)}.dp-pad .fn{border-color:transparent;background:transparent;color:var(--sub);font-size:18px}
 /* 키패드가 올라오면 시트를 키패드 바로 위로 올려요 */
 body.kb .sheet.on{bottom:var(--kb,0px);max-height:calc(var(--vvh,100vh) - 10px);border-radius:16px 16px 0 0;padding-bottom:0}
 #kbFill{position:fixed;left:0;right:0;bottom:0;height:calc(var(--kb,0px) + 2px);background:var(--card);z-index:11;display:none;pointer-events:none}
@@ -374,6 +381,15 @@ input[type=date].inp::-webkit-calendar-picker-indicator{margin-left:auto}
 <body>
 
 <!-- ===== 잠금 화면 ===== -->
+<div class="dpin" id="dPin" hidden>
+  <div class="dp-in">
+    <div class="dp-t">고객관리</div>
+    <div class="dp-m" id="dpMsg"></div>
+    <div class="dp-dots" id="dpDots"><i></i><i></i><i></i><i></i></div>
+    <div class="dp-e" id="dpErr"></div>
+    <div class="dp-pad" id="dpPad"><button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button><button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button><button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button><span></span><button data-k="0">0</button><button data-k="b" class="fn" aria-label="지우기">⌫</button></div>
+  </div>
+</div>
 <div class="lock" id="lock">
   <div class="lk">
     <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div>
@@ -908,6 +924,27 @@ function view(v,msg){
 }
 /* 테스트로 넣었던 11·12월 기록 지우기 (서비스번호 해시로만 찾음) */
 const SEED_GONE=["7cbf90943a0791d7", "45f8cfc91efa922f", "5df0188d6f9d6c7c", "4a678502cc5bda79", "b84ec3edb5e92c87", "abddfbbf20383ce9", "d870c7adaa6f29cb", "6b832b8c6765b37f", "e707effbb4f3e21a", "2218eda83aae07d4", "ad4b7940c2d27e5c", "c1e2c26c3a1a1d65", "a7907f9ca0e7717a", "646f3c4e6718a266"];
+/* 아티팩트(수정용)에서만: 처음 열 때 PIN 4자리 */
+function devPin(){return new Promise(done=>{
+  const K='cm-devpin',st=lsGet(K,null);let mode=st&&st.h?'verify':'setup',buf='',first='',fails=0,until=0;
+  const msg={verify:'PIN 4자리를 입력하세요',setup:'사용할 PIN 4자리를 정해 주세요',confirm:'한 번 더 입력하세요'};
+  const dots=()=>[...$('dpDots').children].forEach((d,i)=>d.classList.toggle('on',i<buf.length));
+  const set=m=>{mode=m;buf='';dots();$('dpMsg').textContent=msg[m]};
+  const shake=()=>{const d=$('dpDots');d.classList.remove('shake');void d.offsetWidth;d.classList.add('shake')};
+  const sh=t=>crypto.subtle.digest('SHA-256',te.encode(t)).then(b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join(''));
+  const ok=()=>{$('dPin').hidden=true;done()};
+  async function enter(){const p=buf;
+    if(mode==='verify'){if(Date.now()<until){$('dpErr').textContent='잠시 후 다시 입력하세요';buf='';dots();return}
+      if(await sh(st.s+p)===st.h)return ok();fails++;shake();buf='';dots();
+      if(fails>=5){fails=0;until=Date.now()+30000;$('dpErr').textContent='5번 틀려서 30초 후에 다시 입력할 수 있어요'}else $('dpErr').textContent='PIN이 맞지 않아요';return}
+    if(mode==='setup'){first=p;$('dpErr').textContent='';return set('confirm')}
+    if(p!==first){shake();$('dpErr').textContent='두 번 입력한 PIN이 달라요. 처음부터 다시 정해 주세요';return set('setup')}
+    const s=b64(crypto.getRandomValues(new Uint8Array(8)));lsSet(K,{s,h:await sh(s+p)});ok();
+  }
+  $('dpPad').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;if(k==='b'){buf=buf.slice(0,-1);dots();return}if(buf.length>=4)return;buf+=k;dots();$('dpErr').textContent='';if(buf.length===4)setTimeout(enter,120)};
+  document.addEventListener('keydown',e=>{if($('dPin').hidden)return;if(/^\d$/.test(e.key)){const b=$('dpPad').querySelector('[data-k="'+e.key+'"]');if(b)b.click()}else if(e.key==='Backspace')$('dpPad').querySelector('[data-k="b"]').click()});
+  set(mode);$('dPin').hidden=false;
+})}
 async function devOpen(){
   conn={mode:'local'};
   try{
@@ -924,7 +961,7 @@ async function devOpen(){
   }catch(e){$('lock').hidden=false;view('',errText(e))}
 }
 async function boot(){
-  if(DEV){$('lock').hidden=true;['secPw'].forEach(id=>$(id).hidden=true);return devOpen()}
+  if(DEV){$('lock').hidden=true;['secPw'].forEach(id=>$(id).hidden=true);await devPin();return devOpen()}
   $('lock').hidden=false;$('app').hidden=true;
   if(!window.crypto||!crypto.subtle){view('', '이 브라우저는 암호화를 지원하지 않아요. 사파리나 크롬 최신 버전으로 열어 주세요.');return}
   if(!conn&&CONN_LOCK){view('vUnlock','비밀번호를 입력하세요');$('lkConn').hidden=false;$('lkConn').textContent='연결 주소 직접 입력하기';setTimeout(()=>$('uPw').focus(),50);return}
@@ -1610,17 +1647,25 @@ function openDetail(id){
 }
 $('dHist').addEventListener('click',e=>{const a=e.target.closest('[data-hid]'),b=e.target.closest('[data-hwid]');if(a)openDetail(a.dataset.hid);else if(b){const w=S.wired.find(x=>x.id===b.dataset.hwid);if(w)openWired(w)}});
 $('dEdit').onclick=()=>{const r=S.rows.find(x=>x.id===S.cur);if(r)openForm(r)};
-[['dDown','downDone','하향요금제'],['dCxl','cxlDone','부가해지']].forEach(([b,ok,l])=>$(b).onclick=async()=>{
-  const r=S.rows.find(x=>x.id===S.cur);if(!r||S.busy)return;S.busy=true;
-  try{await putRec(r.id,Object.assign(strip(r),{[ok]:!r[ok]}));closeSheets();toast(r[ok]?l+' 완료를 취소했어요':l+' 완료로 표시했어요')}
-  catch(x){toast(errText(x))}finally{S.busy=false}
+/* 상세 화면 완료 버튼: 누르면 바로 '저장 중…' → 저장되면 '✓ 저장됐어요' 표시 (화면은 그대로 두고 상태만 바뀜) */
+const DBTN=['dDown','dCxl','dCreg'];
+async function detailAct(btn,fn){
+  if(S.busy)return;S.busy=true;const sh=$('dSheet'),top=sh.scrollTop;
+  DBTN.forEach(id=>$(id).disabled=true);busyBtn(btn,true,'저장 중…');
+  try{const msg=await fn();openDetail(S.cur);sh.scrollTop=top;const nb=$(btn.id),t=nb.textContent;nb.classList.add('okf');nb.textContent='✓ 저장됐어요';if(navigator.vibrate)navigator.vibrate(30);
+    setTimeout(()=>{nb.classList.remove('okf');nb.textContent=t},1400);toast(msg)}
+  catch(x){busyBtn(btn,false);toast('저장하지 못했어요. '+errText(x))}
+  finally{S.busy=false;DBTN.forEach(id=>$(id).disabled=false)}
+}
+[['dDown','downDone','하향요금제'],['dCxl','cxlDone','부가해지']].forEach(([b,ok,l])=>$(b).onclick=()=>{
+  const r=S.rows.find(x=>x.id===S.cur);if(!r)return;
+  detailAct($(b),async()=>{const was=!!r[ok];await putRec(r.id,Object.assign(strip(r),{[ok]:!was}));return was?l+' 완료를 취소했어요':l+' 완료로 표시했어요'});
 });
-$('dCreg').onclick=async()=>{
-  const r=S.rows.find(x=>x.id===S.cur);if(!r||S.busy)return;S.busy=true;
+$('dCreg').onclick=()=>{
+  const r=S.rows.find(x=>x.id===S.cur);if(!r||S.busy)return;
   const on=!r.cardReg,td=ymd(new Date()),up={cardReg:on,cardRegDate:on?td:''};let msg=on?'카드 등록 완료로 표시했어요':'카드 등록 완료를 취소했어요';
   if(on&&r.downDate&&!r.downDone){up.downDate=addMonthsDays(td,D181);msg+='. 하향요금제 날짜를 '+shortDate(up.downDate)+'(등록일 +181일)로 맞췄어요';if(r.cxlSync&&r.cxlDate&&!r.cxlDone){up.cxlDate=up.downDate;msg+='. 부가해지도 같은 날로 바꿨어요'}}
-  try{await putRec(r.id,Object.assign(strip(r),up));closeSheets();toast(msg)}
-  catch(x){toast(errText(x))}finally{S.busy=false}
+  detailAct($('dCreg'),async()=>{await putRec(r.id,Object.assign(strip(r),up));return msg});
 };
 $('dDel').onclick=()=>{$('dConfirm').hidden=false};
 $('dNo').onclick=()=>{$('dConfirm').hidden=true};
