@@ -188,7 +188,6 @@ body.shield #app{filter:blur(18px)}
 body.kb .sheet.on{bottom:var(--kb,0px);max-height:calc(var(--vvh,100vh) - 10px);border-radius:16px 16px 0 0;padding-bottom:0}
 #kbFill{position:fixed;left:0;right:0;bottom:0;height:calc(var(--kb,0px) + 2px);background:var(--card);z-index:11;display:none;pointer-events:none}
 body.kb.shon #kbFill{display:block}
-body.kb .sheet.on .sticky{bottom:0;padding-bottom:10px;margin-bottom:0}
 .dim{position:fixed;inset:0;z-index:10}
 .grab{width:40px;height:4px;border-radius:2px;background:var(--line);margin:4px auto 12px}
 .sh{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
@@ -283,7 +282,6 @@ input[type=date].inp{-webkit-appearance:none;appearance:none;display:block;width
 input[type=date].inp::-webkit-date-and-time-value{text-align:left;margin:0}
 input[type=date].inp::-webkit-calendar-picker-indicator{margin-left:auto}
 .lbl>span:first-child{white-space:nowrap}
-.sticky{position:sticky;bottom:calc(-16px - env(safe-area-inset-bottom,0px));background:var(--card);margin:16px -16px 0;padding:10px 16px calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);z-index:2}
 .pickb{width:100%;min-height:52px;border:1.5px dashed var(--sub);background:transparent;border-radius:12px;padding:11px 12px;text-align:left;display:flex;align-items:center;gap:10px;color:var(--sub);font-weight:600}
 .pickb.set{border:1.5px solid var(--pri);background:var(--pri-bg);color:var(--text)}
 .pickb.sm{min-height:46px;padding:8px 10px;gap:6px;border-width:1px}
@@ -432,7 +430,11 @@ body::before,.lock::before,.bioo::before{content:'';position:absolute;inset:0;z-
 .sheet.on{box-shadow:var(--gi),0 0 0 100vmax rgba(18,14,44,.34)}#pSheet.on{box-shadow:var(--gi),0 14px 44px rgba(18,14,44,.3)}
 .pdim,.cmenu{background:rgba(18,14,44,.28)}
 body.kb .sheet.on{left:0;right:0;background:var(--card);border-color:transparent;border-radius:26px 26px 0 0;-webkit-backdrop-filter:none;backdrop-filter:none}
-.sticky{background:color-mix(in srgb,var(--card) 90%,transparent);-webkit-backdrop-filter:blur(18px) saturate(170%);backdrop-filter:blur(18px) saturate(170%);border-top-color:transparent}
+/* 취소·저장: 아래 메뉴 막대처럼 떠 있는 유리 캡슐, 뒤 내용은 서서히 사라짐 */
+.sbar{position:sticky;bottom:calc(-16px - env(safe-area-inset-bottom,0px));z-index:2;margin:10px -16px calc(-16px - env(safe-area-inset-bottom,0px));padding:26px 10px calc(9px + env(safe-area-inset-bottom,0px));pointer-events:none;background:linear-gradient(to bottom,transparent,color-mix(in srgb,var(--card) 80%,transparent) 58%,color-mix(in srgb,var(--card) 97%,transparent) 88%)}
+.sbar-in{pointer-events:auto;display:flex;gap:4px;padding:5px;border-radius:999px;background:color-mix(in srgb,var(--card) 62%,transparent);border:1px solid var(--ge);-webkit-backdrop-filter:var(--gf);backdrop-filter:var(--gf);box-shadow:var(--gi),var(--gsh)}
+.sbar .btn{min-height:50px;padding:10px;box-shadow:none}.sbar .btn.n{flex:1;background:none;color:color-mix(in srgb,var(--text) 78%,transparent)}.sbar .btn.p{flex:1.6;box-shadow:inset 0 1px 1px rgba(255,255,255,.6),inset 0 -1px 2px rgba(0,0,0,.12)}
+body.kb .sheet.on .sbar{bottom:0;margin-bottom:0;padding-top:18px;padding-bottom:8px}
 .grab{width:36px;height:5px;border-radius:3px;background:color-mix(in srgb,var(--sub) 45%,transparent)}
 .x,.pk-top .back,.calh .mb,.rp-top .mb,.ce-nav .mb{border-radius:50%!important;width:40px!important;height:40px!important;flex:none;border:1px solid var(--ge)!important;background:var(--gl)!important;box-shadow:var(--gi),0 1px 6px rgba(28,20,80,.13)}
 /* 시트 안: 둥근 캡슐 버튼과 부드러운 칸 */
@@ -450,6 +452,12 @@ body.kb .sheet.on{left:0;right:0;background:var(--card);border-color:transparent
 .lk .ic{border-radius:20px;box-shadow:inset 0 1px 2px rgba(255,255,255,.6),0 8px 22px rgba(54,23,206,.28)}
 .toast{background:var(--gls);color:var(--text);font-weight:600}
 .cm-t{padding:16px 14px 12px}.cm-n .cm-l{left:18px}
+/* 메뉴 막대 주변: 아래로 갈수록 점점 흐려져 스크롤 중인 글자와 겹쳐 보이지 않게 함 */
+.fblur{position:fixed;left:0;right:0;bottom:0;height:calc(124px + env(safe-area-inset-bottom,0px));z-index:4;pointer-events:none;transition:opacity .2s}
+.fblur i{position:absolute;inset:0}
+.fblur i:first-child{-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);-webkit-mask-image:linear-gradient(to bottom,transparent,#000 38%);mask-image:linear-gradient(to bottom,transparent,#000 38%)}
+.fblur i:last-child{-webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px);background:linear-gradient(to bottom,transparent 20%,color-mix(in srgb,var(--bg) 72%,transparent) 80%);-webkit-mask-image:linear-gradient(to bottom,transparent 26%,#000 66%);mask-image:linear-gradient(to bottom,transparent 26%,#000 66%)}
+body:has(.sheet.on) .fblur{opacity:0}
 /* 시트가 열리면 아래 메뉴 막대는 비켜 줌 */
 .fbar{transition:transform .32s cubic-bezier(.3,.8,.3,1),opacity .2s}body:has(.sheet.on) .fbar{transform:translate(-50%,130%);opacity:0;pointer-events:none}
 .mon:has(.qbar.on)>*{transition:opacity .15s}.mon:has(.qbar.on)>.qbar{transition:width .3s cubic-bezier(.3,.8,.3,1)}.mon:has(.qbar.on)>:not(.qbar){opacity:0;pointer-events:none}
@@ -457,6 +465,7 @@ body.kb .sheet.on{left:0;right:0;background:var(--card);border-color:transparent
 .thm{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0 0;font-size:15px}.thm-s{display:flex;padding:3px;border-radius:999px;background:var(--fld)}
 .thm-s button{border:none;background:none;border-radius:999px;padding:0 15px;min-height:38px;font-size:13.5px;font-weight:700;color:var(--sub);white-space:nowrap}.thm-s button.on{background:var(--card);color:var(--pri);box-shadow:var(--gi),0 1px 6px rgba(28,20,80,.16)}
 :root[data-theme="dark"] .thm-s button.on{background:#4a4c5c}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .thm-s button.on{background:#4a4c5c}}
+:root[data-theme="dark"] .ctag.c,:root[data-theme="dark"] .tg.v{background:#33285c;color:#c3b3ff}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .ctag.c,:root:not([data-theme="light"]) .tg.v{background:#33285c;color:#c3b3ff}}
 /* 개통 달력은 위쪽 '년도와 월'에서 여는 창이라 위에서 아래로 내려옴 */
 #cSheet{top:calc(6px + env(safe-area-inset-top,0px));bottom:auto;max-height:calc(92vh - 6px - env(safe-area-inset-top,0px));padding:14px 16px 0;overflow:auto}
 #cSheet:not(.on){transform:translateY(calc(-105% - 12px - env(safe-area-inset-top,0px)))}
@@ -466,7 +475,7 @@ body.kb .sheet.on{left:0;right:0;background:var(--card);border-color:transparent
 .fbar button:active,.allb:active,.mon .hb:active,.x:active,.btn:active,.ixb:active,.pk-top .back:active,.calh .mb:active,.cm-row a:active,.cm-row button:active{transform:scale(.95)}
 @media (max-width:385px){.mon .hb.ib{width:36px;height:36px}.mnav .mb{width:20px}}
 /* 아이폰 '투명도 줄이기'·'대비 증가'를 켠 경우 불투명하게 */
-@media (prefers-reduced-transparency:reduce),(prefers-contrast:more){:root{--gl:var(--card);--gls:var(--card);--glc:var(--card);--ge:var(--line);--gf:none}.sticky,.dl{background:var(--card)}body::before,.lock::before,.bioo::before{display:none}}
+@media (prefers-reduced-transparency:reduce),(prefers-contrast:more){:root{--gl:var(--card);--gls:var(--card);--glc:var(--card);--ge:var(--line);--gf:none}.sbar-in,.dl{background:var(--card)}body::before,.lock::before,.bioo::before{display:none}.fblur i{-webkit-backdrop-filter:none;backdrop-filter:none}}
 </style>
 </head>
 <body>
@@ -539,6 +548,7 @@ body.kb .sheet.on{left:0;right:0;background:var(--card);border-color:transparent
     <p class="note warn" id="warn" hidden></p>
     <main id="list"></main>
   </div>
+  <div class="fblur" aria-hidden="true"><i></i><i></i></div>
   <nav class="fbar" aria-label="메뉴">
     <button type="button" class="tab on" data-t="list"><span class="ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12"/><path d="M4 6h.01M4 12h.01M4 18h.01"/></svg><small id="tList"></small></span><span>개통목록</span></button>
     <button type="button" class="tab" data-t="care"><span class="ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h14l-3.5-3.5M20 15H6l3.5 3.5"/></svg><small id="tCare"></small></span><span>요금제변경</span></button>
@@ -609,10 +619,10 @@ body.kb .sheet.on{left:0;right:0;background:var(--card);border-color:transparent
       <button type="button" class="skip" id="fSkip">이 항목 건너뛰기 ›</button>
 
       <p class="err" id="fErr" hidden></p>
-      <div class="acts sticky">
+      <div class="sbar"><div class="sbar-in">
         <button type="button" class="btn n" data-close>취소</button>
         <button type="submit" class="btn p" id="fSave">저장</button>
-      </div>
+      </div></div>
     </form>
   </div>
 </section>
