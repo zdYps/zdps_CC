@@ -157,7 +157,6 @@ body.shield #app{filter:blur(18px)}
 .cm-t b{color:var(--text);font-size:16px;font-weight:700}.cm-t{position:relative}.cm-n{position:static;display:inline-block}.cm-n .cm-l{position:absolute;left:12px;right:auto;top:50%;transform:translateY(-50%);margin:0;white-space:nowrap}.cm-l{display:inline-block;margin-left:8px;font-size:12px;font-weight:700;color:var(--pri);background:var(--pri-bg);border-radius:99px;padding:3px 9px;vertical-align:2px}.cm-x{font-weight:700!important;color:var(--text)!important}
 .tl{display:inline-flex;gap:6px;margin-left:8px;vertical-align:middle}.tl a{font-size:12.5px;font-weight:700;padding:4px 10px;border-radius:99px;background:var(--pri-bg);color:var(--pri);text-decoration:none}
 .sec h4.tt{cursor:pointer;display:flex;align-items:center;gap:6px;-webkit-user-select:none;user-select:none}.sec h4.tt::after{content:'ⓘ';font-weight:600;color:var(--sub);font-size:14px}.sec h4.tt.op::after{color:var(--pri)}
-#sSheet .sec h4.tt::after{content:'›';font-size:18px;transition:transform .2s;margin-left:auto}#sSheet .sec h4.tt.op::after{transform:rotate(90deg);color:var(--pri)}#sSheet .sec h4.tt{padding:4px 0;margin:0}
 .tipb{position:relative;background:#2b2d36;color:#fff!important;border-radius:12px;padding:10px 12px!important;font-size:13px!important;line-height:1.55;margin:4px 0 8px!important}.tipb b{color:#fff}.tipb::before{content:'';position:absolute;left:18px;top:-6px;border:6px solid transparent;border-top:0;border-bottom-color:#2b2d36}
 #pwForm .tipb{margin-top:8px!important}
 .syncl{grid-column:1/-1;display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:600;color:var(--sub);padding:2px 4px}.syncl input{width:18px;height:18px;margin:0;accent-color:var(--pri)}
@@ -382,10 +381,10 @@ input[type=date].inp::-webkit-calendar-picker-indicator{margin-left:auto}
 .cknone{width:100%;margin-top:10px}
 #pBody .cks{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}.ckym{font-size:12.5px;font-weight:600;color:var(--sub)}.ckym.w,.ce-st.w{color:var(--warm-t)!important}
 .ce-nav{display:flex;align-items:center;justify-content:center;gap:12px;margin:10px 0 2px}.ce-nav b{font-size:16px;min-width:108px;text-align:center}.ce-st{text-align:center;padding:4px 0 6px!important}
-.ce-h{margin:14px 0 2px;font-size:13px;color:var(--sub)}.ce-c{padding:10px 0;border-bottom:1px solid var(--line)}
-.ce-n{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:6px;font-size:14px}.ce-n span{font-size:12.5px;color:var(--sub);font-variant-numeric:tabular-nums}.ce-n span b{color:var(--pri)}
-.ce-i{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ce-i label{position:relative;display:block}.ce-i label span{position:absolute;left:11px;top:50%;transform:translateY(-50%);font-size:12px;color:var(--sub);pointer-events:none}
-.ce-i .inp{width:100%;text-align:right!important;font-weight:700;padding:9px 11px 9px 72px;height:42px;min-height:42px;font-size:16px;font-variant-numeric:tabular-nums}
+.ce-h{display:flex;justify-content:space-between;margin:16px 0 2px;font-size:13px;color:var(--sub)}.ce-c{display:grid;grid-template-columns:1fr 122px;align-items:center;gap:10px;padding:9px 0;border-bottom:.5px solid var(--ssp)}.ce-c:last-child{border-bottom:0}
+.ce-n{display:grid;gap:3px}.ce-n>b{font-size:15px;letter-spacing:-.3px;line-height:1.3}.ce-n>span{font-size:12.5px;color:var(--sub);font-variant-numeric:tabular-nums}.ce-n>span b{color:var(--pri)}
+.ce-i{position:relative;display:block}.ce-i i{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-style:normal;font-size:14px;color:var(--sub);pointer-events:none}
+.ce-i .inp{width:100%;text-align:right!important;font-weight:700;padding:9px 31px 9px 10px;height:44px;min-height:44px;font-size:16.5px;font-variant-numeric:tabular-nums}
 .cregrow{display:flex;align-items:center;gap:10px;margin-top:8px;background:var(--warm);border-radius:12px;padding:6px 6px 6px 12px}
 .creg-t{flex:1;font-size:13px;color:var(--warm-t);line-height:1.35}.creg-t b{font-weight:800}
 .cregrow .inp{width:auto;flex:0 1 150px;min-height:40px;height:40px;padding:6px 8px;font-size:14px;background:var(--card)}
@@ -461,15 +460,29 @@ body:has(.sheet.on) .fblur{opacity:0}
 /* 시트가 열리면 아래 메뉴 막대는 비켜 줌 */
 .fbar{transition:transform .32s cubic-bezier(.3,.8,.3,1),opacity .2s}body:has(.sheet.on) .fbar{transform:translate(-50%,130%);opacity:0;pointer-events:none}
 .mon:has(.qbar.on)>*{transition:opacity .15s}.mon:has(.qbar.on)>.qbar{transition:width .3s cubic-bezier(.3,.8,.3,1)}.mon:has(.qbar.on)>:not(.qbar){opacity:0;pointer-events:none}
-#rSheet .btn{padding-left:8px;padding-right:8px;font-size:14.5px;letter-spacing:-.3px}
-.thm{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0 0;font-size:15px}.thm-s{display:flex;padding:3px;border-radius:999px;background:var(--fld)}
-.thm-s button{border:none;background:none;border-radius:999px;padding:0 15px;min-height:38px;font-size:13.5px;font-weight:700;color:var(--sub);white-space:nowrap}.thm-s button.on{background:var(--card);color:var(--pri);box-shadow:var(--gi),0 1px 6px rgba(28,20,80,.16)}
-:root[data-theme="dark"] .thm-s button.on{background:#4a4c5c}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .thm-s button.on{background:#4a4c5c}}
-:root[data-theme="dark"] .ctag.c,:root[data-theme="dark"] .tg.v{background:#33285c;color:#c3b3ff}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .ctag.c,:root:not([data-theme="light"]) .tg.v{background:#33285c;color:#c3b3ff}}
-/* 개통 달력은 위쪽 '년도와 월'에서 여는 창이라 위에서 아래로 내려옴 */
-#cSheet{top:calc(6px + env(safe-area-inset-top,0px));bottom:auto;max-height:calc(92vh - 6px - env(safe-area-inset-top,0px));padding:14px 16px 0;overflow:auto}
-#cSheet:not(.on){transform:translateY(calc(-105% - 12px - env(safe-area-inset-top,0px)))}
-#cSheet .grab{position:sticky;bottom:9px;margin:14px auto 9px;z-index:2}#cSheet .in{display:flex;flex-direction:column}#cSheet .in>*{flex:none}#cSheet .grab{order:9}
+#secRep .btn{padding-left:8px;padding-right:8px;font-size:14.5px;letter-spacing:-.3px}
+/* ===== 설정: 아이폰 설정 앱처럼 ===== */
+:root{--sbg:rgba(242,242,247,.96);--scd:#fff;--ssp:rgba(60,60,67,.18);--schev:#c4c4c7}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--sbg:rgba(20,20,24,.96);--scd:#26272e;--ssp:rgba(140,140,155,.26);--schev:#5e5f69}}
+:root[data-theme="dark"]{--sbg:rgba(20,20,24,.96);--scd:#26272e;--ssp:rgba(140,140,155,.26);--schev:#5e5f69}
+#sSheet{background:var(--sbg);padding-top:0;padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))}#sSheet #sMain>:last-child,#sSheet #sSub .sec{margin-bottom:0}body.kb #sSheet.on{background:var(--sbg)}
+.ios-h{position:sticky;top:0;z-index:3;display:grid;grid-template-columns:44px 1fr 44px;align-items:center;margin:0 -16px;padding:20px 14px 12px;isolation:isolate}
+.ios-h::before{content:'';position:absolute;inset:0 0 -14px;z-index:-1;pointer-events:none;background:linear-gradient(to bottom,var(--sbg) 45%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);-webkit-mask-image:linear-gradient(to bottom,#000 68%,transparent);mask-image:linear-gradient(to bottom,#000 68%,transparent)}
+.ios-h .grab{position:absolute;left:50%;top:7px;margin:0 0 0 -18px}.ios-h h3{margin:0;text-align:center;font-size:17.5px;font-weight:700;letter-spacing:-.3px}.ios-h>.x{justify-self:end}
+.ios-h .x{display:flex;align-items:center;justify-content:center;padding:0}.ios-h .x[hidden]{display:none}
+.sg-l,#sSub .sec{background:var(--scd);border:0;border-radius:26px;margin:0 0 22px;overflow:hidden}.sg-l{padding:3px 0}#sMain,#sSub{padding-top:8px}
+.sr{position:relative;display:flex;align-items:center;width:100%;min-height:54px;padding:0 16px;gap:14px;border:0;background:none;color:var(--text);font:inherit;text-align:left;-webkit-tap-highlight-color:transparent}.sr[hidden]{display:none}
+.sr:active{background:var(--fld)}.si{flex:none;width:31px;height:31px;border-radius:8px;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 0 0 .5px rgba(255,255,255,.25)}
+.sl{flex:1;display:flex;align-items:center;min-height:54px;font-size:16.5px;letter-spacing:-.3px;border-bottom:.5px solid transparent}.sr:has(~.sr:not([hidden])) .sl{border-bottom-color:var(--ssp)}
+.sl em{margin-left:auto;margin-right:9px;font-style:normal;color:var(--sub);font-size:16px}
+.sl::after{content:'';flex:none;width:8px;height:8px;margin:0 3px 0 auto;border:solid var(--schev);border-width:2.2px 2.2px 0 0;transform:rotate(45deg)}.sl:has(em)::after{margin-left:0}
+#sSub .sec{padding:16px}#sSub .sec.flush{padding:3px 0}#sSub .sec[hidden]{display:none}
+#sSub .tipb{background:none;color:var(--sub)!important;border-radius:0;padding:0 2px!important;margin:0 0 14px!important;font-size:13.5px!important}#sSub .tipb::before{display:none}#sSub .tipb b{color:var(--text)}
+.thm-s button{position:relative;display:block;width:calc(100% - 16px);margin-left:16px;min-height:52px;padding:0 44px 0 0;border:0;border-bottom:.5px solid var(--ssp);background:none;color:var(--text);font:inherit;font-size:16.5px;text-align:left}.thm-s button:last-child{border-bottom:0}
+.thm-s button.on::after{content:'';position:absolute;right:22px;top:50%;width:7px;height:14px;margin-top:-10px;border:solid var(--pri);border-width:0 2.4px 2.4px 0;transform:rotate(42deg)}
+.s-in{animation:sIn .3s cubic-bezier(.25,.8,.3,1)}.s-bk{animation:sBk .3s cubic-bezier(.25,.8,.3,1)}
+@keyframes sIn{from{transform:translateX(60%);opacity:0}}@keyframes sBk{from{transform:translateX(-22%);opacity:.2}}
+@media (prefers-reduced-motion:reduce){.s-in,.s-bk{animation:none}}
 /* 누르는 느낌 */
 .fbar button,.allb,.mon .hb,.x,.btn,.ixb,.pk-top .back,.calh .mb,.cm-row a,.cm-row button{transition:transform .22s cubic-bezier(.3,1.5,.5,1),color .25s,opacity .2s}
 .fbar button:active,.allb:active,.mon .hb:active,.x:active,.btn:active,.ixb:active,.pk-top .back:active,.calh .mb:active,.cm-row a:active,.cm-row button:active{transform:scale(.95)}
@@ -534,7 +547,6 @@ body:has(.sheet.on) .fblur{opacity:0}
         <button type="button" class="mlab" id="mLabel" aria-label="개통 달력 열기"></button>
         <button class="mb" id="mNext" aria-label="다음 달">›</button>
       </div>
-      <button class="hb ib" id="bRep" aria-label="판매보고서"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg></button>
       <button class="hb ib" id="bSet" aria-label="설정"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button>
       <button class="hb" id="bLock" aria-label="지금 잠그기" hidden>🔒 잠그기</button>
       <span class="qsp" aria-hidden="true"></span><div class="qbar" id="qBar"><input class="srch" id="q" type="search" placeholder="이름 · 번호 · 요금제 · 메모" autocomplete="off" enterkeyhint="search" tabindex="-1"><button type="button" class="sib" id="qBtn" aria-label="검색" aria-expanded="false" aria-controls="q"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg></button></div>
@@ -682,16 +694,44 @@ body:has(.sheet.on) .fblur{opacity:0}
 
 <!-- 설정 -->
 <section class="sheet" id="sSheet" aria-label="설정">
+  <div class="ios-h"><span class="grab"></span>
+    <div class="ios-l"><button class="x" id="bLock2" aria-label="지금 잠그기" title="지금 잠그기"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="11" width="15" height="10" rx="2.5"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11"/></svg></button><button type="button" class="x" id="sBack" aria-label="설정으로 돌아가기" hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button></div>
+    <h3 id="sTitle">설정</h3>
+    <button class="x" data-close aria-label="닫기">✕</button>
+  </div>
   <div class="in">
-    <div class="grab"></div>
-    <div class="sh"><h3>설정</h3><div style="display:flex;gap:8px"><button class="x" id="bLock2" aria-label="지금 잠그기" title="지금 잠그기"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="11" width="15" height="10" rx="2.5"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11"/></svg></button><button class="x" data-close aria-label="닫기">✕</button></div></div>
     <p class="note" id="connInfo" hidden></p>
-    <div class="thm"><b id="thmL">화면 모드</b><div class="thm-s" id="thmS" role="radiogroup" aria-labelledby="thmL"><button type="button" role="radio" data-th="">자동</button><button type="button" role="radio" data-th="light">라이트</button><button type="button" role="radio" data-th="dark">다크</button></div></div>
-
-    <div class="sec" id="secPw">
-      <h4>비밀번호 변경</h4>
+    <div id="sMain">
+      <div class="sg-l">
+        <button type="button" class="sr" data-go="secRep"><span class="si" style="background:#3478f6"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V11M12 20V4M19 20v-6"/></svg></span><span class="sl">판매보고서</span></button>
+        <button type="button" class="sr" data-go="secCards"><span class="si" style="background:#ff9500"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 10h18"/></svg></span><span class="sl">제휴카드 월별 할인금액</span></button>
+      </div>
+      <div class="sg-l">
+        <button type="button" class="sr" data-go="secThm"><span class="si" style="background:#000"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="#fff"/></svg></span><span class="sl">화면 모드<em id="thmV"></em></span></button>
+      </div>
+      <div class="sg-l">
+        <button type="button" class="sr" data-go="secPw"><span class="si" style="background:#8e8e93"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15.5" r="4"/><path d="M11 12.5 19.5 4M16 7.5l2.5 2.5"/></svg></span><span class="sl">비밀번호 변경</span></button>
+        <button type="button" class="sr" data-go="secConn"><span class="si" style="background:#34c759"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13.5a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10.5a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></span><span class="sl">연결 주소 바꾸기</span></button>
+        <button type="button" class="sr" data-go="secCL"><span class="si" style="background:#5856d6"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9.5" rx="2.5"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11"/></svg></span><span class="sl">연결 주소 잠그기</span></button>
+      </div>
+      <div class="sg-l">
+        <button type="button" class="sr" data-go="secBk"><span class="si" style="background:#30b0c7"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M8 7.5 12 3.5l4 4M5 14v4.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V14"/></svg></span><span class="sl">백업 내보내기</span></button>
+      </div>
+    </div>
+    <div id="sSub" hidden>
+    <div class="sec" id="secRep" hidden>
+    <div class="rp-top"><button class="mb" id="rPrev" aria-label="이전 달">‹</button><b id="rLabel"></b><button class="mb" id="rNext" aria-label="다음 달">›</button><input autocorrect="off" spellcheck="false" class="inp" id="rName" autocomplete="off"></div>
+    <img class="rp-img" id="rImg" alt="판매보고서 미리보기">
+    <p class="rp-sum" id="rSum"></p>
+    <div class="acts" style="margin-top:10px"><button class="btn s" id="rShare">공유 · 이미지 저장</button></div>
+    <div class="acts" style="margin-top:8px"><button class="btn n" id="rCopyImg">이미지 복사</button><button class="btn n" id="rCopyTsv">표 복사 (엑셀·넘버스)</button></div>
+    </div>
+    <div class="sec flush" id="secThm" hidden>
+      <div class="thm-s" id="thmS" role="radiogroup" aria-label="화면 모드"><button type="button" role="radio" data-th="">자동</button><button type="button" role="radio" data-th="light">라이트</button><button type="button" role="radio" data-th="dark">다크</button></div>
+    </div>
+    <div class="sec" id="secPw" hidden>
       <form id="pwForm" novalidate>
-        <p class="tipb">바꾸면 저장된 모든 고객 정보를 새 비밀번호로 다시 암호화해요. 새 비밀번호는 10자 이상, 영문·숫자·특수문자를 모두 넣어 주세요.</p>
+        <p class="tipb">새 비밀번호는 10자 이상, 영문·숫자·특수문자</p>
         <div class="pw"><input class="inp" id="pOld" type="password" autocomplete="current-password" placeholder="지금 비밀번호"></div>
         <div class="pw"><input class="inp" id="pNew" type="password" autocomplete="new-password" placeholder="새 비밀번호"></div>
         <div class="pw"><input class="inp" id="pNew2" type="password" autocomplete="new-password" placeholder="새 비밀번호 확인"></div>
@@ -699,30 +739,22 @@ body:has(.sheet.on) .fblur{opacity:0}
         <div class="acts" style="margin-top:6px"><button class="btn s" type="submit" id="pGo">비밀번호 변경</button></div>
       </form>
     </div>
-
-    <div class="sec" id="secCards">
-      <h4>제휴카드 월별 할인금액</h4>
+    <div class="sec" id="secCards" hidden>
       <div class="ce-nav"><button type="button" class="mb" id="cePrev" aria-label="이전 달">‹</button><b id="ceYm"></b><button type="button" class="mb" id="ceNext" aria-label="다음 달">›</button></div>
       <p class="note ce-st" id="ceSt"></p>
       <div id="ceList"></div>
       <p class="err" id="ceErr"></p>
       <div class="acts" style="margin-top:10px"><button type="button" class="btn n" id="ceDel" style="flex:0 0 auto;padding:15px 16px">되돌리기</button><button type="button" class="btn s" id="ceSave"></button></div>
     </div>
-
-    <div class="sec">
-      <h4>아이폰 캘린더 알림</h4>
+    <div class="sec" id="secCal" hidden>
       <p class="tipb" id="calInfo"></p>
       <div class="acts" style="margin-top:6px" id="calBox"><button class="btn n" id="bCalAll">케어 일정 전체 다시 보내기</button></div>
     </div>
-
-    <div class="sec" id="secConn">
-      <h4>연결 주소 바꾸기</h4>
+    <div class="sec" id="secConn" hidden>
       <p class="tipb">구글 시트의 Apps Script 웹 앱 주소를 새로 넣어요. Apps Script를 새로 배포해서 주소가 바뀌었을 때만 쓰세요. 누르면 잠긴 뒤 주소 입력 화면으로 넘어가요.</p>
       <div class="acts" style="margin-top:6px"><button class="btn n" id="bConn2">새 주소 입력하기</button></div>
     </div>
-
-    <div class="sec" id="secCL">
-      <h4>연결 주소 잠그기</h4>
+    <div class="sec" id="secCL" hidden>
       <p class="tipb">지금 비밀번호로 Apps Script 주소를 암호화한 글자 묶음을 만들어요. 이 글자를 코드에 넣으면 방문 기록을 지우거나 홈 화면에 다시 추가해도 주소를 입력하지 않고 비밀번호만 넣으면 열려요. 비밀번호를 바꾸면 다시 만들어야 해요.</p>
       <div class="pw"><input class="inp" id="clPw" type="password" autocomplete="current-password" placeholder="지금 비밀번호"></div>
       <p class="err" id="clErr"></p>
@@ -730,16 +762,11 @@ body:has(.sheet.on) .fblur{opacity:0}
       <textarea class="inp" id="clOut" readonly hidden style="margin-top:8px;font-size:12px;text-align:left;word-break:break-all;min-height:80px"></textarea>
       <p class="note" id="clState" style="text-align:left;padding:6px 0 0"></p>
     </div>
-
     <div class="sec" id="secMove" hidden>
-      <h4>구글 시트 버전으로 옮기기</h4>
       <p class="tipb" id="mvTip">이 화면(아티팩트)에 저장된 고객 <b id="mvN">0</b>건을 깃허브 주소로 연 고객관리로 옮겨요. 아래 버튼으로 복사한 뒤, 깃허브 쪽 <b>설정 → 고객 가져오기</b>에 붙여넣으세요. 복사한 내용은 암호화되지 않으니 붙여넣은 뒤 다른 곳에 저장하지 마세요.</p>
       <div class="acts" style="margin-top:6px"><button class="btn n" id="bMove">옮기기용으로 복사</button></div>
     </div>
-
-
-    <div class="sec imp" id="secImp">
-      <h4>고객정보 가져오기(Numbers)</h4>
+    <div class="sec imp" id="secImp" hidden>
       <p class="tipb" id="impTip"><b>한 번에 가져오기:</b> 넘버스에서 파일 → 보내기 → Excel로 저장한 파일을 고르면 모든 시트(연도)의 무선·유선 표를 한 번에 읽어요. 시트 이름의 '20년도' 같은 글자로 연도를 알아내요.<br><b>한 달씩:</b> 표를 제목줄까지 복사해 아래에 붙여넣어도 돼요. 이때는 왼쪽에서 고른 연도로 읽어요.</p>
       <div class="row"><select class="inp" id="iYear"></select><input type="file" id="iFile" accept=".xlsx,.csv,.tsv,.txt,text/csv,text/plain,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" multiple style="flex:1;font-size:12px;min-width:0"></div>
       <textarea class="inp" id="iText" placeholder="여기에 붙여넣기"></textarea>
@@ -748,11 +775,10 @@ body:has(.sheet.on) .fblur{opacity:0}
       <div class="acts" style="margin-top:8px"><button class="btn n" id="iPrev">미리 보기</button><button class="btn s" id="iGo" hidden>가져오기</button></div>
       <div class="pv" id="iPv" hidden></div>
     </div>
-
-    <div class="sec">
-      <h4>백업 내보내기</h4>
+    <div class="sec" id="secBk" hidden>
       <p class="tipb" id="bkTip">모든 고객 정보를 엑셀에서 열 수 있는 CSV 파일로 받아요. <b>이 파일은 암호화되지 않으니</b> 보관에 주의하세요.</p>
       <div class="acts" style="margin-top:6px"><button class="btn n" id="bCsv">CSV 파일 받기</button><button class="btn n" id="bCsvCopy">CSV 복사</button></div>
+    </div>
     </div>
   </div>
 </section>
@@ -787,18 +813,6 @@ body:has(.sheet.on) .fblur{opacity:0}
   <div class="cm-g"><div class="cm-t" id="cmT"></div><div class="cm-row"><a id="cmTel" href="#"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg><span>전화</span></a><a id="cmSms" href="#"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12z"/></svg><span>문자</span></a><button type="button" id="cmCopy"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M5 15H4.5A1.5 1.5 0 0 1 3 13.5v-9A1.5 1.5 0 0 1 4.5 3h9A1.5 1.5 0 0 1 15 4.5V5"/></svg><span>복사</span></button></div></div>
 </div></div>
 
-<!-- 판매보고서 -->
-<section class="sheet" id="rSheet" aria-label="판매보고서">
-  <div class="in">
-    <div class="grab"></div>
-    <div class="sh"><h3>판매보고서</h3><button class="x" data-close aria-label="닫기">✕</button></div>
-    <div class="rp-top"><button class="mb" id="rPrev" aria-label="이전 달">‹</button><b id="rLabel"></b><button class="mb" id="rNext" aria-label="다음 달">›</button><input autocorrect="off" spellcheck="false" class="inp" id="rName" autocomplete="off"></div>
-    <img class="rp-img" id="rImg" alt="판매보고서 미리보기">
-    <p class="rp-sum" id="rSum"></p>
-    <div class="acts" style="margin-top:10px"><button class="btn s" id="rShare">공유 · 이미지 저장</button></div>
-    <div class="acts" style="margin-top:8px"><button class="btn n" id="rCopyImg">이미지 복사</button><button class="btn n" id="rCopyTsv">표 복사 (엑셀·넘버스)</button></div>
-  </div>
-</section>
 
 <div class="pdim" id="pDim" hidden></div>
 <section class="sheet" id="pSheet" aria-label="선택">
@@ -1361,8 +1375,13 @@ function kbShow(){const a=document.activeElement;if(!a||!/^(INPUT|TEXTAREA|SELEC
 if(VV){VV.addEventListener('resize',()=>{kbFit();setTimeout(kbShow,60)});VV.addEventListener('scroll',kbFit)}
 document.addEventListener('focusin',e=>{if(e.target.closest&&e.target.closest('.sheet.on')){setTimeout(()=>{kbFit();kbShow()},350)}});
 document.addEventListener('focusout',()=>setTimeout(kbFit,350));
-function openSheet(id){document.querySelectorAll('.sheet.on').forEach(s=>s.classList.remove('on'));$('dim').hidden=false;$(id).classList.add('on');$(id).scrollTop=0}
-function closeSheets(){document.querySelectorAll('.sheet.on').forEach(s=>s.classList.remove('on'));$('dim').hidden=true;$('dConfirm').hidden=true}
+/* 창이 열려 있는 동안 뒤 목록이 스크롤되지 않게 고정하고, 닫으면 보던 자리로 */
+let pgY=null;
+function pgLock(on){const b=document.body.style;
+  if(on&&pgY===null){pgY=window.scrollY;b.position='fixed';b.top=-pgY+'px';b.left=b.right='0';b.width='100%'}
+  else if(!on&&pgY!==null){const y=pgY;pgY=null;b.position=b.top=b.left=b.right=b.width='';window.scrollTo(0,y)}}
+function openSheet(id){pgLock(true);document.querySelectorAll('.sheet.on').forEach(s=>s.classList.remove('on'));$('dim').hidden=false;$(id).classList.add('on');$(id).scrollTop=0}
+function closeSheets(){document.querySelectorAll('.sheet.on').forEach(s=>s.classList.remove('on'));$('dim').hidden=true;$('dConfirm').hidden=true;pgLock(false)}
 $('dim').onclick=()=>{if($('pSheet').classList.contains('on'))$('pSheet').classList.remove('on');else closeSheets()};
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=closeSheets);
 
@@ -1872,8 +1891,21 @@ $('dYes').onclick=async()=>{
 };
 
 /* ===== 설정 ===== */
-/* 설정 메뉴: 모두 접혀 있다가 제목을 누르면 열림 */
-document.querySelectorAll('#sSheet .sec').forEach(sec=>{const h=sec.querySelector('h4'),b=document.createElement('div');b.className='secb';b.hidden=true;while(h.nextSibling)b.appendChild(h.nextSibling);sec.appendChild(b);h.classList.add('tt');h.onclick=()=>{b.hidden=!b.hidden;h.classList.toggle('op',!b.hidden)}});
+/* 설정: 아이폰 설정처럼 메뉴를 누르면 옆으로 넘어가 그 화면이 열리고, 왼쪽 위 화살표로 돌아옴
+   (캘린더 알림·구글 시트로 옮기기·고객정보 가져오기는 메뉴에서만 뺐고 코드는 남겨 둠) */
+let sPos=0;
+function sGo(id){
+  const go=id&&$(id),sh=$('sSheet'),h0=sh.classList.contains('on')?sh.offsetHeight:0;if(go)sPos=sh.scrollTop;if(document.activeElement)document.activeElement.blur();
+  $('sMain').hidden=!!go;$('sSub').hidden=!go;document.querySelectorAll('#sSub .sec').forEach(x=>x.hidden=x!==go);
+  $('sBack').hidden=!go;$('bLock2').hidden=!!go||DEV;$('sTitle').textContent=go?document.querySelector('[data-go="'+id+'"] .sl').firstChild.textContent:'설정';
+  const v=go?$('sSub'):$('sMain');v.classList.remove('s-in','s-bk');void v.offsetWidth;v.classList.add(go?'s-in':'s-bk');sh.scrollTop=go?0:sPos;
+  /* 창 높이는 내용에 딱 맞게, 화면이 바뀔 때 부드럽게 늘고 줄어듦 */
+  const h1=sh.offsetHeight;if(h0&&h1!==h0&&sh.animate&&!matchMedia('(prefers-reduced-motion:reduce)').matches)sh.animate([{height:h0+'px'},{height:h1+'px'}],{duration:300,easing:'cubic-bezier(.25,.8,.3,1)'});
+}
+$('sMain').onclick=e=>{const b=e.target.closest('[data-go]');if(!b)return;
+  if(b.dataset.go==='secRep'){repMonth=S.all?ymd(new Date()).slice(0,7):S.month;$('rName').value=lsGet('cm-repname','');drawReport()}
+  sGo(b.dataset.go)};
+$('sBack').onclick=()=>sGo('');
 /* 제휴카드 월별 할인금액 */
 const CE={ym:'',d:{}};
 const ceVals=ym=>CE.d[ym]||Object.fromEntries(cardsAt(ym).list.map(c=>[c.n,{base:c.base,promo:c.promo}]));
@@ -1883,13 +1915,15 @@ function drawCE(){
   $('ceYm').textContent=ym.slice(0,4)+'년 '+ymT(ym);
   $('ceSt').textContent=dirty?'아직 저장하지 않은 금액이 있어요':ca.own?ymT(ym)+' 금액이 저장돼 있어요':ca.from===ym?'기본으로 들어 있는 금액이에요':'아직 '+ymT(ym)+' 금액이 없어 '+ca.from.slice(0,4)+'년 '+ymT(ca.from)+' 금액을 불러왔어요';
   $('ceSt').classList.toggle('w',dirty||ca.from!==ym);
-  $('ceList').innerHTML=[['inst','휴대폰 할부금 할인'],['tel','통신요금 할인']].map(([t,l])=>'<h5 class="ce-h">'+l+'</h5>'+SKC.filter(c=>c.t===t).map(c=>{const x=v[c.n];
-    return '<div class="ce-c" data-cn="'+esc(c.n)+'"><div class="ce-n"><b>'+esc(c.n)+'</b><span>'+ceTot(c,x)+'</span></div><div class="ce-i">'+[['base','월 기본'],['promo','월 프로모션']].map(([k,n])=>'<label><span>'+n+'</span><input class="inp" inputmode="numeric" autocomplete="off" data-cf="'+k+'" value="'+won(x[k])+'"></label>').join('')+'</div></div>'}).join('')).join('');
+  $('ceList').innerHTML=[['inst','휴대폰 할부금 할인'],['tel','통신요금 할인']].map(([t,l])=>'<h5 class="ce-h"><span>'+l+'</span><span>월 할인금액</span></h5>'+SKC.filter(c=>c.t===t).map(c=>{const x=v[c.n];
+    return '<label class="ce-c" data-cn="'+esc(c.n)+'"><span class="ce-n"><b>'+esc(c.n)+'</b><span>'+ceTot(c,x)+'</span></span><span class="ce-i"><input class="inp" inputmode="numeric" autocomplete="off" data-cf aria-label="'+esc(c.n)+' 월 할인금액" value="'+won(x.base+x.promo)+'"><i>원</i></span></label>'}).join('')).join('');
   $('ceSave').textContent=ymT(ym)+' 금액 저장';$('ceDel').hidden=!dirty&&!ca.own;$('ceDel').textContent=dirty?'되돌리기':'저장한 금액 지우기';$('ceErr').textContent='';
 }
 $('ceList').addEventListener('input',e=>{const i=e.target.closest('[data-cf]');if(!i)return;
   const g=i.value.replace(/\D/g,'').replace(/^0+(?=\d)/,'').slice(0,7);i.value=g?won(+g):'';
-  const ym=CE.ym,box=i.closest('[data-cn]'),v=CE.d[ym]||(CE.d[ym]=ceVals(ym)),x=v[box.dataset.cn];x[i.dataset.cf]=+g||0;
+  const ym=CE.ym,box=i.closest('[data-cn]'),v=CE.d[ym]||(CE.d[ym]=ceVals(ym)),x=v[box.dataset.cn],n=+g||0,b0=cardsAt(ym).list.find(c=>c.n===box.dataset.cn).base;
+  /* 화면에는 합친 금액만. 안에서는 기본 금액을 그대로 두고 바뀐 만큼 프로모션에 반영 */
+  x.base=Math.min(b0,n);x.promo=n-x.base;
   box.querySelector('.ce-n span').innerHTML=ceTot(null,x);$('ceSt').textContent='아직 저장하지 않은 금액이 있어요';$('ceSt').classList.add('w');$('ceDel').hidden=false;$('ceDel').textContent='되돌리기'});
 $('ceList').addEventListener('focusin',e=>{if(e.target.matches('[data-cf]'))setTimeout(()=>e.target.select(),0)});
 $('cePrev').onclick=()=>{if(S.busy)return;CE.ym=ymAdd(CE.ym,-1);drawCE()};$('ceNext').onclick=()=>{if(S.busy)return;CE.ym=ymAdd(CE.ym,1);drawCE()};
@@ -1907,7 +1941,7 @@ $('ceDel').onclick=async()=>{
   finally{S.busy=false;busyBtn(b,false);if(S.key){drawCE();$('ceErr').textContent=er}}
 };
 /* 화면 모드 */
-function drawTheme(){const m=lsGet('cm-theme','');document.querySelectorAll('#thmS button').forEach(b=>{const on=b.dataset.th===m;b.classList.toggle('on',on);b.setAttribute('aria-checked',on)})}
+function drawTheme(){const m=lsGet('cm-theme','');document.querySelectorAll('#thmS button').forEach(b=>{const on=b.dataset.th===m;b.classList.toggle('on',on);b.setAttribute('aria-checked',on);if(on)$('thmV').textContent=b.textContent})}
 $('thmS').onclick=e=>{const b=e.target.closest('[data-th]');if(!b)return;lsSet('cm-theme',b.dataset.th);cmTheme(b.dataset.th);drawTheme()};
 matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>cmTheme(lsGet('cm-theme','')));drawTheme();
 $('bCalAll').onclick=async()=>{
@@ -1915,13 +1949,13 @@ $('bCalAll').onclick=async()=>{
   try{await careBulk(S.rows);S.rows.forEach(r=>n+=careItems(r).filter(x=>!x.done).length);toast('케어 일정 '+n+'건을 캘린더에 맞췄어요')}
   catch(e){toast(errText(e))}finally{busyBtn(b,false)}
 };
-$('bSet').onclick=()=>{document.querySelectorAll('#sSheet .sec').forEach(sec=>{sec.querySelector('.secb').hidden=true;sec.querySelector('h4').classList.remove('op')});
+$('bSet').onclick=()=>{
   CE.ym=ymd(new Date()).slice(0,7);CE.d={};drawCE();
   $('calInfo').textContent=calOn()?'고객케어예정일이 있는 고객을 저장하면 구글 캘린더 \'고객케어\'에 당일 오전 10시 알림 일정이 만들어져요. 아이폰 설정 > 캘린더 > 계정에 같은 구글 계정을 추가하면 아이폰 캘린더로 알림이 와요.':'구글 시트에 연결하면 켜져요. 그때부터 케어예정일 당일 오전 10시에 아이폰 캘린더로 알림이 와요.';
   $('calBox').hidden=!calOn();$('pErr').textContent='';
-  $('secMove').hidden=!DEV;$('secCL').hidden=DEV||!calOn();$('clState').textContent=CONN_LOCK?'지금 코드에 잠근 주소가 들어 있어요.':'아직 코드에 잠근 주소가 없어요.';$('clOut').hidden=true;$('clErr').textContent='';$('clPw').value='';$('bLock2').hidden=DEV;$('secConn').hidden=DEV;$('mvN').textContent=S.rows.length;
+  document.querySelector('[data-go=secCL]').hidden=DEV||!calOn();$('clState').textContent=CONN_LOCK?'지금 코드에 잠근 주소가 들어 있어요.':'아직 코드에 잠근 주소가 없어요.';$('clOut').hidden=true;$('clErr').textContent='';$('clPw').value='';document.querySelector('[data-go=secConn]').hidden=DEV;$('mvN').textContent=S.rows.length;
   $('connInfo').textContent=DEV?'수정 단계라 비밀번호 잠금 없이 열려요. 기록은 이 기기 브라우저에만 저장돼요. 기록 '+S.rows.length+'건':conn&&conn.mode==='local'?'지금은 테스트 모드예요. 기록이 이 기기 브라우저에만 암호화되어 저장돼요.':'구글 시트에는 암호화된 값만 저장돼요. 기록 '+S.rows.length+'건';
-  openSheet('sSheet')};
+  sPos=0;sGo('');$('sMain').classList.remove('s-bk');openSheet('sSheet')};
 $('pwForm').addEventListener('submit',async e=>{
   e.preventDefault();const o=$('pOld').value,n=$('pNew').value,n2=$('pNew2').value,er=$('pErr');er.textContent='';
   if(!pwOk(n))return er.textContent='새 비밀번호는 10자 이상, 영문·숫자·특수문자를 모두 넣어 주세요.';
@@ -1989,7 +2023,6 @@ function drawReport(){
 }
 const repFile=()=>{const[y,m]=repMonth.split('-').map(Number);return m+'월_판매보고서'+($('rName').value.trim()?'_'+$('rName').value.trim():'')+'.png'};
 const repBlob=()=>new Promise(res=>repCanvas.toBlob(res,'image/png'));
-$('bRep').onclick=()=>{repMonth=S.all?ymd(new Date()).slice(0,7):S.month;$('rName').value=lsGet('cm-repname','');drawReport();openSheet('rSheet')};
 $('rPrev').onclick=()=>{const[y,m]=repMonth.split('-').map(Number),d=new Date(y,m-2,1);repMonth=d.getFullYear()+'-'+pad(d.getMonth()+1);drawReport()};
 $('rNext').onclick=()=>{const[y,m]=repMonth.split('-').map(Number),d=new Date(y,m,1);repMonth=d.getFullYear()+'-'+pad(d.getMonth()+1);drawReport()};
 $('rName').addEventListener('input',()=>{lsSet('cm-repname',$('rName').value.trim());drawReport()});
