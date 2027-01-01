@@ -483,6 +483,9 @@ body:has(.sheet.on) .fblur{opacity:0}
 .s-in{animation:sIn .3s cubic-bezier(.25,.8,.3,1)}.s-bk{animation:sBk .3s cubic-bezier(.25,.8,.3,1)}
 @keyframes sIn{from{transform:translateX(60%);opacity:0}}@keyframes sBk{from{transform:translateX(-22%);opacity:.2}}
 @media (prefers-reduced-motion:reduce){.s-in,.s-bk{animation:none}}
+/* 손잡이: 보이는 막대보다 넓게 잡힘 */
+.in>.grab{position:relative;z-index:3}.grab,.ios-h h3{touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none}.grab::before{content:'';position:absolute;inset:-14px -110px -12px}
+.grab{transition:background .15s,transform .15s}.sheet.drag .grab{background:var(--sub);transform:scaleX(1.15)}.sheet.drag{transition:none!important}
 /* 누르는 느낌 */
 .fbar button,.allb,.mon .hb,.x,.btn,.ixb,.pk-top .back,.calh .mb,.cm-row a,.cm-row button{transition:transform .22s cubic-bezier(.3,1.5,.5,1),color .25s,opacity .2s}
 .fbar button:active,.allb:active,.mon .hb:active,.x:active,.btn:active,.ixb:active,.pk-top .back:active,.calh .mb:active,.cm-row a:active,.cm-row button:active{transform:scale(.95)}
@@ -1241,11 +1244,14 @@ function careBadge(r,it){
   const open=all.filter(x=>!x.done).sort((a,b)=>a.date.localeCompare(b.date));
   if(!it){if(!open.length)return '<span class="dd ok">케어 완료</span>';it=open[0]}
   if(!it||!it.date)return '';const d=diff(it.date);if(d==null||isNaN(d))return '';
-  if(d===0)return '<span class="dd today">케어 오늘</span>';
-  if(d<0)return '<span class="dd late">케어 '+(-d)+'일 지남</span>';
-  return '<span class="dd'+(d<=7?' soon':'')+'">케어 D-'+d+'</span>';
+  if(d===0)return '<span class="dd today">오늘</span>';
+  if(d<0)return '<span class="dd late">'+(-d)+'일 지남</span>';
+  return '<span class="dd'+(d<=7?' soon':'')+'">D-'+d+'</span>';
 }
-function card(r,it){
+/* 제휴카드 탭: 카드 등록 기한(개통일+14일)까지 남은 날 */
+function cardBadge(r){const d=diff(cardDue(r));if(d==null||isNaN(d))return '';
+  return d<0?'<span class="dd late">'+(-d)+'일 지남</span>':d===0?'<span class="dd today">오늘까지</span>':'<span class="dd'+(d<=3?' soon':'')+'">D-'+d+'</span>'}
+function card(r,it,cd){
   const tags=[];
   if(r.archived)tags.push(['보관','']);
   if(r.minor)tags.push(['미성년','r']);
@@ -1259,7 +1265,7 @@ function card(r,it){
   if(r.cardEnd)tags.push(['카드 미등록 종료 · '+r.cardEnd,'']);
   careItems(r).filter(x=>!x.done).forEach(x=>tags.push([x.label+' '+shortDate(x.date),CK2[x.k][4]]));
   const sub=[r.openDate?shortDate(r.openDate)+' '+(r.openType||'개통'):'',r.device,r.plan].filter(Boolean).join(' · ');
-  return itemHtml('data-id',r.id,'<div class="r1"><b>'+esc(r.name)+'</b><span class="ph">'+esc(fmtPhone(r.svc))+'</span>'+careBadge(r,it)+'</div>'+(it?'<div class="r2" style="color:var(--text);font-weight:700">'+esc(it.label+' '+shortDate(it.date)+(it.info?' · '+it.info:''))+'</div>':'')+
+  return itemHtml('data-id',r.id,'<div class="r1"><b>'+esc(r.name)+'</b><span class="ph">'+esc(fmtPhone(r.svc))+'</span>'+(cd?cardBadge(r):careBadge(r,it))+'</div>'+(it?'<div class="r2" style="color:var(--text);font-weight:700">'+esc(it.label+' '+shortDate(it.date)+(it.info?' · '+it.info:''))+'</div>':'')+
     '<div class="r2">'+esc(sub||'—')+'</div>',tags,'상세정보 보기');
 }
 function match(r,q){return !q||[r.name,r.svc,String(r.svc||'').replace(/\D/g,''),r.phone2,String(r.phone2||'').replace(/\D/g,''),r.phone2Name,r.birth,r.plan,r.contract,r.memo,r.prevDev,r.ins,r.card,r.sub,r.device,r.downPlan,r.cxlSvc].join(' ').toLowerCase().includes(q)}
@@ -1300,7 +1306,7 @@ function render(){
     const g={late:[],soon:[],later:[]};
     cpl.forEach(r=>{const d=diff(cardDue(r));g[d<0?'late':d<=3?'soon':'later'].push(r)});
     el.innerHTML=[['late','기한 지남'],['soon','3일 이내'],['later','여유 있음']].filter(([k])=>g[k].length)
-      .map(([k,t])=>'<div class="grp '+(k==='soon'?'today':k)+'">'+t+' · '+g[k].length+'건</div><div class="list">'+g[k].map(r=>card(r)).join('')+'</div>').join('');
+      .map(([k,t])=>'<div class="grp '+(k==='soon'?'today':k)+'">'+t+' · '+g[k].length+'건</div><div class="list">'+g[k].map(r=>card(r,null,1)).join('')+'</div>').join('');
     return;
   }
   if(S.tab==='care'){
@@ -1384,6 +1390,20 @@ function openSheet(id){pgLock(true);document.querySelectorAll('.sheet.on').forEa
 function closeSheets(){document.querySelectorAll('.sheet.on').forEach(s=>s.classList.remove('on'));$('dim').hidden=true;$('dConfirm').hidden=true;pgLock(false)}
 $('dim').onclick=()=>{if($('pSheet').classList.contains('on'))$('pSheet').classList.remove('on');else closeSheets()};
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=closeSheets);
+/* 손잡이를 잡고 밀어서 닫기: 아래로(개통 달력은 위로) 많이 밀거나 빠르게 튕기면 닫히고, 조금만 밀면 제자리로 */
+document.querySelectorAll('.sheet').forEach(sh=>{
+  const dir=sh.id==='cSheet'?-1:1;let id=null,y0=0,dy=0,pts=[];
+  const end=(e,cancel)=>{
+    if(id===null||e.pointerId!==id)return;id=null;const q=pts.filter(p=>e.timeStamp-p[0]<120)[0],v=q?(dy-q[1])/Math.max(16,e.timeStamp-q[0]):0,go=!cancel&&(dy>Math.min(130,sh.offsetHeight*.3)||(dy>24&&v>.3));
+    sh.classList.remove('drag');void sh.offsetWidth;if(go){if(sh.id==='pSheet')closePicker();else closeSheets()}sh.style.transform='';
+  };
+  sh.querySelectorAll('.grab,.ios-h h3').forEach(h=>{
+    h.addEventListener('pointerdown',e=>{if(id!==null||e.button||!sh.classList.contains('on'))return;id=e.pointerId;y0=e.clientY;dy=0;pts=[[e.timeStamp,0]];
+      try{h.setPointerCapture(id)}catch(x){}const a=document.activeElement;if(a&&sh.contains(a))a.blur();sh.classList.add('drag')});
+    h.addEventListener('pointermove',e=>{if(e.pointerId!==id)return;dy=(e.clientY-y0)*dir;pts.push([e.timeStamp,dy]);if(pts.length>40)pts.shift();sh.style.transform='translateY('+(dy>0?dy:dy*.12)*dir+'px)'});
+    h.addEventListener('pointerup',e=>end(e));h.addEventListener('pointercancel',e=>end(e,true));
+  });
+});
 
 /* ===== 입력 ===== */
 function addMonths(s,n){const[a,b,c]=s.split('-').map(Number);const last=new Date(a,b-1+n+1,0).getDate();return ymd(new Date(a,b-1+n,Math.min(c,last)))}
@@ -1984,7 +2004,7 @@ const RC=[['No.',62],['개통일',96],['고객명',86],['요금제',132],['ARPU'
 const WC=[['No.',1],['청약일',1],['고객명',1],['청약 종류',1],['RB',1],['포인트',1],['유선요금제',3],['설치상태',1]];
 const repSub=r=>{const t=String(r.sub||'').split(' : ')[0].trim();return repDash(t)||t==='선택 안 함'||t==='미정'?'':t};
 const repDash=v=>/^[\s\-－—–_]*$/.test(String(v||''));
-const repCard=r=>{if(repDash(r.card)||cardNone(r.card))return '';const co=SKCOS.find(k=>r.card.includes(k));return co?co+'카드':r.card};
+const repCard=r=>{if(r.cardEnd||repDash(r.card)||cardNone(r.card))return '';const co=SKCOS.find(k=>r.card.includes(k));return co?co+'카드':r.card};
 function repRows(ym){return S.rows.filter(r=>(r.openDate||'').slice(0,7)===ym).sort((a,b)=>(a.openDate||'').localeCompare(b.openDate||'')||(a.createdAt||0)-(b.createdAt||0))}
 /* 유선 고객(같은 달 청약)이 휴대폰 개통 고객과 같은 사람이면 유선동판 표시: 번호가 같거나, 번호가 없으면 이름이 같을 때 */
 const digits=v=>String(v||'').replace(/\D/g,'').replace(/^82/,'0');
@@ -2028,7 +2048,7 @@ $('rNext').onclick=()=>{const[y,m]=repMonth.split('-').map(Number),d=new Date(y,
 $('rName').addEventListener('input',()=>{lsSet('cm-repname',$('rName').value.trim());drawReport()});
 $('rShare').onclick=async()=>{
   try{const b=await repBlob(),f=new File([b],repFile(),{type:'image/png'});
-    if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:repFile().replace('.png','')});return}
+    if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return} /* 제목을 함께 넘기면 아이폰 '파일에 저장'에서 텍스트 파일이 하나 더 생김 */
     const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=repFile();document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);toast('이미지를 저장했어요')}
   catch(e){if(e&&e.name==='AbortError')return;toast('공유가 막혀 있어요. 미리보기 이미지를 길게 눌러 저장하세요')}
 };
